@@ -24,6 +24,10 @@
 
 ## 更新資料
 
+**在 GitHub 上更新**：Actions 分頁 → 「更新風景印資料」→ **Run workflow**。約 15 分鐘後完成，有變動才會上傳新資料。也可以請 Claude 修改 `update-request.md` 來啟動。詳見 [docs/製作過程.md](docs/製作過程.md) 第 7 節。
+
+**在自己的電腦上更新**：
+
 ```bash
 python3 scripts/fetch_list.py raw/tokyo_list.json
 python3 scripts/fetch_detail.py raw/tokyo_list.json raw/tokyo_detail.json   # 約 15 分鐘，每頁間隔 1 秒

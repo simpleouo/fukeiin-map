@@ -1,0 +1,59 @@
+name: 更新風景印資料
+
+on:
+  # 1) 在 GitHub 的 Actions 分頁按「Run workflow」
+  workflow_dispatch:
+  # 2) Claude 修改 update-request.md 並上傳時自動執行
+  push:
+    branches: [main]
+    paths: [update-request.md]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 抓取官網清單
+        run: python3 scripts/fetch_list.py raw/tokyo_list.json
+
+      - name: 抓取每款風景印的詳細資料（約 15 分鐘）
+        run: python3 scripts/fetch_detail.py raw/tokyo_list.json raw/tokyo_detail.json
+
+      - name: 整理資料並轉換座標
+        run: |
+          cp data/tokyo.json raw/tokyo_old.json
+          python3 scripts/build_data.py raw/tokyo_detail.json data/tokyo.json
+
+      - name: 比對變動
+        id: diff
+        run: |
+          if python3 scripts/diff_data.py raw/tokyo_old.json data/tokyo.json > raw/summary.md; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+          cat raw/summary.md >> "$GITHUB_STEP_SUMMARY"
+          cat raw/summary.md
+
+      - name: 上傳新資料
+        if: steps.diff.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/tokyo.json raw/geocode_cache.json
+          { echo "更新風景印資料 $(date -u +%Y-%m-%d)"; echo; cat raw/summary.md; } > raw/msg.txt
+          git commit -F raw/msg.txt
+          git push
