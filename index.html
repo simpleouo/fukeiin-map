@@ -262,25 +262,33 @@ map.on("load", async () => {
   map.addSource("offices", { type: "geojson", data: geojson() });
   const color = ["match", ["get", "s"], "done", cssVar("--green"), cssVar("--red")];
   // Zoomed out: small dots. Zoomed in to street level (ICON_ZOOM+): 〒 icons.
-  map.addLayer({ id: "soon-ring", type: "circle", source: "offices", maxzoom: ICON_ZOOM, filter: ["==", ["get", "soon"], 1],
+  // Dots and icons both exist at every zoom and swap with paint opacity, which follows the live zoom.
+  // (A layer minzoom/maxzoom would wait for new map tiles to load, so icons showed up late.)
+  const dotsOn = ["step", ["zoom"], 1, ICON_ZOOM, 0], iconsOn = ["step", ["zoom"], 0, ICON_ZOOM, 1];
+  map.addLayer({ id: "soon-ring", type: "circle", source: "offices", filter: ["==", ["get", "soon"], 1],
     paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 8, 5, 11, 7, 13, 10, 16, 15], "circle-color": "transparent",
-      "circle-stroke-color": cssVar("--amber"), "circle-stroke-width": 3 } });
-  map.addLayer({ id: "offices", type: "circle", source: "offices", maxzoom: ICON_ZOOM,
+      "circle-stroke-color": cssVar("--amber"), "circle-stroke-width": 3, "circle-stroke-opacity": dotsOn } });
+  map.addLayer({ id: "offices", type: "circle", source: "offices",
     paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 8, 2.5, 11, 4, 13, 6.5, 16, 10],
       "circle-color": ["case", ["==", ["get", "s"], "partial"], "#ffffff", color],
-      "circle-stroke-color": color, "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 8, 0.5, 12, 1.5, 14, 2.5] } });
+      "circle-stroke-color": color, "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 8, 0.5, 12, 1.5, 14, 2.5],
+      "circle-opacity": dotsOn, "circle-stroke-opacity": dotsOn } });
   await addIcons();
-  map.addLayer({ id: "office-icons", type: "symbol", source: "offices", minzoom: ICON_ZOOM,
+  map.addLayer({ id: "office-icons", type: "symbol", source: "offices",
     layout: { "icon-image": ["concat", "pin-", ["get", "s"], ["case", ["all", ["==", ["get", "soon"], 1], ["!=", ["get", "s"], "done"]], "-soon", ""]],
-      "icon-size": ["interpolate", ["linear"], ["zoom"], ICON_ZOOM, 0.6, 17, 0.9],
+      "icon-size": ["interpolate", ["linear"], ["zoom"], ICON_ZOOM - 1, 0.6, 17, 0.9],
       "icon-allow-overlap": true, "icon-ignore-placement": true,
       // draw not-yet-collected on top of collected
-      "symbol-sort-key": ["match", ["get", "s"], "done", 0, 1],
-      "text-field": ["get", "name"], "text-size": 12, "text-offset": [0, 1.7], "text-anchor": "top", "text-optional": true },
-    paint: { "text-color": "#1d1f24", "text-halo-color": "#ffffff", "text-halo-width": 1.5 } });
+      "symbol-sort-key": ["match", ["get", "s"], "done", 0, 1] },
+    paint: { "icon-opacity": iconsOn } });
+  map.addLayer({ id: "office-labels", type: "symbol", source: "offices", minzoom: ICON_ZOOM - 1,
+    layout: { "text-field": ["get", "name"], "text-size": 12, "text-offset": [0, 1.7], "text-anchor": "top", "text-optional": true },
+    paint: { "text-color": "#1d1f24", "text-halo-color": "#ffffff", "text-halo-width": 1.5, "text-opacity": iconsOn } });
+  // Only the layer that is visible at the current zoom reacts to taps.
+  const live = (id) => (id === "office-icons") === (map.getZoom() >= ICON_ZOOM);
   for (const id of ["offices", "office-icons"]) {
-    map.on("click", id, (e) => openOffice(e.features[0].properties.id));
-    map.on("mouseenter", id, () => map.getCanvas().style.cursor = "pointer");
+    map.on("click", id, (e) => { if (live(id)) openOffice(e.features[0].properties.id); });
+    map.on("mouseenter", id, () => { if (live(id)) map.getCanvas().style.cursor = "pointer"; });
     map.on("mouseleave", id, () => map.getCanvas().style.cursor = "");
   }
 });
