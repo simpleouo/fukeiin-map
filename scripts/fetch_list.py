@@ -15,7 +15,7 @@ def parse(page):
         g = lambda p: (m := re.search(p, b, re.S)) and html.unescape(m.group(1).strip())
         out.append({"id": int(g(r'detail\.php\?id=(\d+)')), "date": g(r'class="date">([^<]*)'),
                     "name": g(r'class="title">([^<]*)'), "thumb": g(r'<img src="([^"]*)"'),
-                    "obsolete": g(r'class="obsolescent">([^<]*)'), "posting": g(r'class="posting">([^<]*)'),
+                    "obsolete": g(r'class="obsolescent">([^<]*)'), "abolished": g(r'class="abolition">([^<]*)'), "posting": g(r'class="posting">([^<]*)'),
                     "pref": g(r'class="pre">([^<]*)')})
     return out
 items = parse(get(BASE + "result_pre.php?pref_id=13"))

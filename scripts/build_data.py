@@ -24,7 +24,13 @@ def ymd(s):
 ADDR_FIX = {"東京都千代区": "東京都千代田区", "東京都西多摩郡日原": "東京都西多摩郡奥多摩町日原",
             "東京都三宅村": "東京都三宅島三宅村", "伊ヶ谷": "伊ケ谷"}
 offices = {}
+today = date.today().isoformat()
+skipped = []
 for r in detail.values():
+    # Already abolished (list page "YYYY-MM-DD廃止" or detail page 廃止年月日): leave it out entirely
+    ended = ymd(r.get("abolished")) or ymd(r.get("abolish"))
+    if ended and ended <= today:
+        skipped.append(r["name"]); continue
     addr_full = (r.get("address") or "").strip()
     m = re.match(r"〒?\s*(\d{3}-\d{4})?\s*(.*)", addr_full)
     zipc, addr = m[1], unicodedata.normalize("NFKC", m[2]).replace("東京都東京都", "東京都")
@@ -62,4 +68,5 @@ json.dump({"source": "日本郵便 風景印 (www.post.japanpost.jp/enjoy/cultur
            "updated": date.today().isoformat(), "pref": "東京都", "offices": res},
           open(out, "w"), ensure_ascii=False, separators=(",", ":"))
 print("approx", sum(o["approx"] for o in res), [o["address"] for o in res if o["approx"]])
+print("abolished (left out)", len(skipped), skipped[:10])
 print("offices", len(res), "designs", sum(len(o["designs"]) for o in res), "geocode fails", len(fails), fails[:10])

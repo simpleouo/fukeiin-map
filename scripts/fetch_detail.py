@@ -16,18 +16,20 @@ def get(url):
 def text(s): return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", s))).strip()
 for n, it in enumerate(items):
     k = str(it["id"])
-    if k in done: continue
+    if k in done:
+        done[k].update(it)  # refresh list-page status (e.g. 廃止予定 -> 廃止) without refetching
+        continue
     p = get(f"{BASE}detail.php?id={k}")
     if p is None: continue
     t = text(p)
     def between(a, b):
-        m = re.search(re.escape(a) + r"\s*(.*?)\s*" + b, t); return m.group(1) if m else None
+        m = re.search(a + r"\s*(.*?)\s*" + b, t); return m.group(1) if m else None
     rec = dict(it)
-    rec.update(start=between("使用開始日", "(?:意匠図案説明|廃止|図案作成者名)"),
+    rec.update(start=between("使用開始日", "(?:意匠図案説明|廃止|図案作成者名|郵便局情報|備考)"),
                desc=between("意匠図案説明", "(?:図案作成者名|郵便局情報)"),
                designer=between("図案作成者名", "郵便局情報"),
                address=between("開設場所", "※"),
-               abolish=between("廃止日", "(?:意匠図案説明|図案作成者名|郵便局情報)"))
+               abolish=between("廃止(?:年月)?日", "(?:意匠図案説明|図案作成者名|郵便局情報|備考)"))
     m = re.search(r'<img src="(/kitte_hagaki/stamp/preview/img/fuke/[^"]+)"', p); rec["image"] = m and m.group(1)
     done[k] = rec
     if n % 25 == 0:

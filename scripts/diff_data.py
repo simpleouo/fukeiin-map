@@ -20,7 +20,7 @@ changed = [new[i] for i in new if i in old and (new[i]["endsOn"], new[i]["starts
 lines = [f"風景印共 {len(new)} 款（原本 {len(old)} 款）", ""]
 for title, items, fmt in [
     ("新增", added, lambda d: f"{d['office']}（{d['startsOn'] or d['start'] or ''} 開始）"),
-    ("從官網移除（已廢止）", removed, lambda d: d["office"]),
+    ("已廢止或從官網移除", removed, lambda d: d["office"]),
     ("廢止日或開始日有變動", changed, lambda d: f"{d['office']}（廢止 {d['endsOn'] or '—'}／開始 {d['startsOn'] or '—'}）"),
 ]:
     if items:

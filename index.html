@@ -276,7 +276,9 @@ map.on("load", async () => {
   await addIcons();
   map.addLayer({ id: "office-icons", type: "symbol", source: "offices",
     layout: { "icon-image": ["concat", "pin-", ["get", "s"], ["case", ["all", ["==", ["get", "soon"], 1], ["!=", ["get", "s"], "done"]], "-soon", ""]],
-      "icon-size": ["interpolate", ["linear"], ["zoom"], ICON_ZOOM - 1, 0.6, 17, 0.9],
+      // Fixed size: a zoom-based size is worked out per map tile, so icons from older and newer tiles
+      // showed up at different sizes while the map loaded.
+      "icon-size": 0.7,
       "icon-allow-overlap": true, "icon-ignore-placement": true,
       // draw not-yet-collected on top of collected
       "symbol-sort-key": ["match", ["get", "s"], "done", 0, 1] },
