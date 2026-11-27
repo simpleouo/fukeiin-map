@@ -215,8 +215,12 @@ function isSoon(o) {
     return (e !== null && e >= 0 && e <= SOON_DAYS) || (s !== null && s >= -14 && s <= SOON_DAYS);
   });
 }
+// An office whose every design has passed its abolish date no longer has a stamp to collect,
+// even if the data has not been refreshed since.
+const active = (o) => currentDesigns(o).length > 0;
 function visible(o) {
   const st = status(o);
+  if (!active(o)) return false;
   if (filter === "todo" && st.done) return false;
   if (filter === "done" && st.got === 0) return false;
   if (filter === "soon" && !isSoon(o)) return false;
@@ -234,7 +238,7 @@ function geojson() {
 function refresh() {
   const src = map.getSource("offices");
   if (src) src.setData(geojson());
-  const all = offices.filter((o) => (!area || o.area === area));
+  const all = offices.filter((o) => active(o) && (!area || o.area === area));
   const got = all.filter((o) => status(o).done).length;
   $("#counter").textContent = `${area || "東京都"}：已收集 ${got} / ${all.length} 間郵局`;
   if (openId === "list") showList(); else if (openId) showOffice(openId);
@@ -427,7 +431,7 @@ document.querySelectorAll("[data-filter]").forEach((b) => b.onclick = () => {
 });
 $("#area").onchange = (e) => {
   area = e.target.value; refresh();
-  const sel = offices.filter((o) => !area || o.area === area);
+  const sel = offices.filter((o) => active(o) && (!area || o.area === area));
   if (sel.length) {
     const b = sel.reduce((bb, o) => bb.extend([o.lng, o.lat]), new maplibregl.LngLatBounds([sel[0].lng, sel[0].lat], [sel[0].lng, sel[0].lat]));
     map.fitBounds(b, { padding: 60, maxZoom: 14, duration: 600 });
