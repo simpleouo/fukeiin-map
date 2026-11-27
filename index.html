@@ -75,19 +75,23 @@ body.sheet-open .fabs { bottom: calc(var(--sheet-h, 50vh) + 12px); }
 body.sheet-open .listbtn { display: none; }
 
 /* Bottom sheet */
-.sheet { position: fixed; z-index: 6; left: 0; right: 0; bottom: 0; max-height: 72vh; background: var(--panel);
+.sheet { position: fixed; z-index: 6; left: 0; right: 0; bottom: 0; height: 50vh; height: 50dvh; background: var(--panel);
   border-radius: 18px 18px 0 0; box-shadow: var(--shadow); display: flex; flex-direction: column;
-  transform: translateY(105%); transition: transform .25s ease; }
+  transform: translateY(105%); transition: transform .25s ease, height .25s ease; }
+.sheet.expanded { height: 85vh; height: 85dvh; }
 body.sheet-open .sheet { transform: none; }
-.sheet-head { display: flex; align-items: center; gap: 8px; padding: 6px max(16px, var(--safe-r)) 4px max(16px, var(--safe-l)); }
-.grab { width: 40px; height: 5px; border-radius: 3px; background: var(--line); margin: 8px auto 0; }
+.sheet-head { display: flex; align-items: center; gap: 8px; padding: 2px max(16px, var(--safe-r)) 4px max(16px, var(--safe-l)); }
+.grab { display: block; width: 100%; height: 22px; border: 0; background: transparent; cursor: pointer; padding: 0; flex: none; }
+.grab::before { content: ""; display: block; width: 40px; height: 5px; border-radius: 3px; background: var(--line); margin: 8px auto 0; }
 .sheet-title { flex: 1; min-width: 0; font-weight: 700; font-size: 17px; }
 .close { width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--chip); cursor: pointer; font-size: 18px; }
 .sheet-body { overflow-y: auto; padding: 4px max(16px, var(--safe-r)) calc(var(--safe-b) + 20px) max(16px, var(--safe-l));
   overscroll-behavior: contain; }
 @media (min-width: 760px) {
   .sheet { left: auto; right: max(16px, var(--safe-r)); top: calc(var(--safe-t) + 16px); bottom: 16px; width: 400px;
-    max-height: none; border-radius: 16px; transform: translateX(120%); }
+    height: auto; border-radius: 16px; transform: translateX(120%); }
+  .sheet.expanded { height: auto; }
+  .grab { display: none; }
   body.sheet-open .fabs { bottom: 24px; right: 432px; }
 }
 
@@ -170,7 +174,7 @@ details.note summary { cursor: pointer; }
 <button class="listbtn" id="listBtn">附近清單</button>
 
 <section class="sheet" id="sheet" aria-live="polite">
-  <div class="grab" aria-hidden="true"></div>
+  <button class="grab" id="grabBtn" aria-label="展開或縮小資料面板"></button>
   <div class="sheet-head">
     <div class="sheet-title" id="sheetTitle"></div>
     <button class="close" id="closeBtn" aria-label="關閉">✕</button>
@@ -257,21 +261,63 @@ map.on("load", async () => {
   }
   map.addSource("offices", { type: "geojson", data: geojson() });
   const color = ["match", ["get", "s"], "done", cssVar("--green"), cssVar("--red")];
-  map.addLayer({ id: "soon-ring", type: "circle", source: "offices", filter: ["==", ["get", "soon"], 1],
+  // Zoomed out: small dots. Zoomed in to street level (ICON_ZOOM+): 〒 icons.
+  map.addLayer({ id: "soon-ring", type: "circle", source: "offices", maxzoom: ICON_ZOOM, filter: ["==", ["get", "soon"], 1],
     paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 8, 5, 11, 7, 13, 10, 16, 15], "circle-color": "transparent",
       "circle-stroke-color": cssVar("--amber"), "circle-stroke-width": 3 } });
-  map.addLayer({ id: "offices", type: "circle", source: "offices",
+  map.addLayer({ id: "offices", type: "circle", source: "offices", maxzoom: ICON_ZOOM,
     paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 8, 2.5, 11, 4, 13, 6.5, 16, 10],
       "circle-color": ["case", ["==", ["get", "s"], "partial"], "#ffffff", color],
       "circle-stroke-color": color, "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 8, 0.5, 12, 1.5, 14, 2.5] } });
-  map.addLayer({ id: "office-labels", type: "symbol", source: "offices", minzoom: 13.5,
-    layout: { "text-field": ["get", "name"], "text-size": 12, "text-offset": [0, 1.3], "text-anchor": "top", "text-optional": true },
+  await addIcons();
+  map.addLayer({ id: "office-icons", type: "symbol", source: "offices", minzoom: ICON_ZOOM,
+    layout: { "icon-image": ["concat", "pin-", ["get", "s"], ["case", ["all", ["==", ["get", "soon"], 1], ["!=", ["get", "s"], "done"]], "-soon", ""]],
+      "icon-size": ["interpolate", ["linear"], ["zoom"], ICON_ZOOM, 0.6, 17, 0.9],
+      "icon-allow-overlap": true, "icon-ignore-placement": true,
+      // draw not-yet-collected on top of collected
+      "symbol-sort-key": ["match", ["get", "s"], "done", 0, 1],
+      "text-field": ["get", "name"], "text-size": 12, "text-offset": [0, 1.7], "text-anchor": "top", "text-optional": true },
     paint: { "text-color": "#1d1f24", "text-halo-color": "#ffffff", "text-halo-width": 1.5 } });
-  map.on("click", "offices", (e) => openOffice(e.features[0].properties.id));
-  map.on("mouseenter", "offices", () => map.getCanvas().style.cursor = "pointer");
-  map.on("mouseleave", "offices", () => map.getCanvas().style.cursor = "");
+  for (const id of ["offices", "office-icons"]) {
+    map.on("click", id, (e) => openOffice(e.features[0].properties.id));
+    map.on("mouseenter", id, () => map.getCanvas().style.cursor = "pointer");
+    map.on("mouseleave", id, () => map.getCanvas().style.cursor = "");
+  }
 });
 function cssVar(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+
+// 〒 round icons (design A). One image per state, drawn from SVG at 2x for sharp edges.
+const ICON_ZOOM = 14;
+function pinSvg(state, soon) {
+  const red = cssVar("--red"), green = cssVar("--green"), amber = cssVar("--amber");
+  const c = state === "done" ? green : red, partial = state === "partial";
+  const fill = partial ? "#fff" : c, ink = partial ? red : "#fff";
+  const ring = soon ? amber : partial ? red : "#fff";
+  const mark = `<g stroke="${ink}" stroke-width="2.6" stroke-linecap="round"><path d="M16 17.2h16M16 22.8h16M24 22.8v9.6"/></g>`;
+  const badge = soon
+    ? `<circle cx="38" cy="10" r="7" fill="${amber}" stroke="#fff" stroke-width="2"/><path d="M38 6.5v4.2" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="38" cy="13.6" r="1.3" fill="#fff"/>`
+    : state === "done"
+    ? `<circle cx="38" cy="10" r="7" fill="#fff" stroke="${green}" stroke-width="2"/><path d="M34.5 10l2.5 2.8 4.6-5.2" fill="none" stroke="${green}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`
+    : partial
+    ? `<circle cx="38" cy="10" r="7" fill="#fff" stroke="${red}" stroke-width="2"/><path d="M38 4a6 6 0 0 1 0 12z" fill="${red}"/>`
+    : "";
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 48 48">
+    <circle cx="24" cy="24" r="17" fill="${fill}" stroke="${ring}" stroke-width="${soon ? 4 : 2.5}"/>${mark}${badge}</svg>`;
+}
+function addIcons() {
+  const variants = [["todo", false], ["todo", true], ["partial", false], ["partial", true], ["done", false]];
+  return Promise.all(variants.map(([s, soon]) => new Promise((resolve) => {
+    const img = new Image(96, 96);
+    img.onload = () => {
+      const cv = Object.assign(document.createElement("canvas"), { width: 96, height: 96 });
+      const ctx = cv.getContext("2d"); ctx.drawImage(img, 0, 0, 96, 96);
+      map.addImage(`pin-${s}${soon ? "-soon" : ""}`, ctx.getImageData(0, 0, 96, 96), { pixelRatio: 2 });
+      resolve();
+    };
+    img.onerror = resolve;
+    img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(pinSvg(s, soon));
+  })));
+}
 
 // ---------- Sheet ----------
 function openSheet(title, html) {
@@ -279,8 +325,12 @@ function openSheet(title, html) {
   document.body.classList.add("sheet-open");
   requestAnimationFrame(() => document.body.style.setProperty("--sheet-h", $("#sheet").offsetHeight + "px"));
 }
-function closeSheet() { document.body.classList.remove("sheet-open"); openId = null; }
+function closeSheet() { document.body.classList.remove("sheet-open"); $("#sheet").classList.remove("expanded"); openId = null; }
 $("#closeBtn").onclick = closeSheet;
+$("#grabBtn").onclick = () => {
+  $("#sheet").classList.toggle("expanded");
+  setTimeout(() => document.body.style.setProperty("--sheet-h", $("#sheet").offsetHeight + "px"), 260);
+};
 
 function openOffice(id) {
   openId = id; const o = byId.get(id); showOffice(id);
