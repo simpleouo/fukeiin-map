@@ -17,3 +17,12 @@
 - `data/tokyo.json`：郵局與風景印資料，由 `scripts/build_data.py` 產生，不要手動編輯
 - `docs/製作過程.md`：規劃與製作紀錄，有重大改動時要一起更新
 - 收集紀錄存在使用者瀏覽器的 localStorage（`fukeiin.collected.v1`，以風景印 id 為 key），改資料格式時要保持相容
+
+## 修改時注意
+
+開始前先讀 `docs/製作過程.md` 第 11 節「開發時要注意的地方」，重點：
+
+- 地圖上切換圓點／圖示用 paint 透明度，不要用圖層 minzoom/maxzoom；`icon-size` 不要隨縮放改變
+- 選中標示這類要立刻出現的東西用 Marker，不用地圖圖層
+- 收集紀錄以風景印 id 為 key，不能改
+- 每次修改後，在第 10 節「更新紀錄」加一行，第 11 節補上新踩到的坑
