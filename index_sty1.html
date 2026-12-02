@@ -1,0 +1,629 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#EEE2D1">
+<title>風景印地圖・東京</title>
+<link rel="stylesheet" href="vendor/maplibre-gl.css">
+<style>
+/* 奶茶色版（index_sty1.html）：奶茶和紙面板、集印欄、蓋印效果。版面結構與 index.html 相同 */
+:root {
+  --red: #B7372E;        /* 朱：未收集 */
+  --red-ink: #fff;
+  --green: #4E7048;      /* 苔：已收集 */
+  --green-ink: #3F5E3A;  /* 印章墨色／已收集文字 */
+  --amber: #C48A2C;      /* 蜂蜜：即將廢止／新圖案 */
+  --sel: #35608F;        /* 藍染：正在看的郵局 */
+  --bg: #EDE5D7;
+  --panel: #EEE2D1;      /* 奶茶 */
+  --fg: #3B2A22;         /* 咖啡 */
+  --muted: #6B5849;
+  --line: rgba(59, 42, 34, .38);
+  --chip: rgba(59, 42, 34, .08);
+  --halo: #FBF5EA;
+  --tex-blend: multiply; --tex-op: .34;
+  --shadow: 0 1px 0 rgba(59, 42, 34, .28), 0 3px 10px rgba(60, 40, 25, .22);
+  --font: -apple-system, BlinkMacSystemFont, "PingFang TC", "Hiragino Sans", "Noto Sans TC", "Noto Sans JP", "Microsoft JhengHei", sans-serif;
+  --serif: "Hiragino Mincho ProN", "Hiragino Mincho Pro", "Noto Serif TC", "Noto Serif JP", "Noto Serif CJK TC", "Songti TC", "Yu Mincho", serif;
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #312A25; --panel: #2B2420; --fg: #F0E6D8; --muted: #B5A590; --line: rgba(240, 230, 216, .38); --chip: rgba(240, 230, 216, .09);
+          --red: #E5675C; --green: #86B07A; --green-ink: #9DC48F; --amber: #E1A94A; --sel: #7FA9DA; --halo: #2B2420;
+          --tex-blend: screen; --tex-op: .06;
+          --shadow: 0 1px 0 rgba(0, 0, 0, .4), 0 3px 12px rgba(0, 0, 0, .5); color-scheme: dark; }
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { font: 15px/1.55 var(--font); background: var(--bg); color: var(--fg); overflow: hidden; }
+button, input, select { font: inherit; color: inherit; }
+#map { position: fixed; inset: 0; background: var(--bg); }
+
+/* Top bar */
+.top { position: fixed; z-index: 5; top: 0; left: 0; right: 0;
+  padding: calc(var(--safe-t) + 10px) max(12px, var(--safe-r)) 0 max(12px, var(--safe-l));
+  display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+.top > * { pointer-events: auto; }
+.searchrow { display: flex; gap: 8px; }
+.search { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; background: var(--panel);
+  border-radius: 6px; box-shadow: var(--shadow); padding: 0 12px; height: 44px; }
+.search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; height: 100%; }
+.search input::placeholder { color: var(--muted); opacity: 1; }
+.search .stamp { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--red); color: var(--red);
+  display: grid; place-items: center; font-size: 12px; font-weight: 700; flex: none; }
+.iconbtn { width: 44px; height: 44px; border-radius: 6px; border: 0; background: var(--panel); box-shadow: var(--shadow);
+  display: grid; place-items: center; cursor: pointer; flex: none; }
+.chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; }
+.chips::-webkit-scrollbar { display: none; }
+.chip { flex: none; border: 0; border-radius: 6px; padding: 6px 12px; background: var(--panel); box-shadow: var(--shadow);
+  cursor: pointer; white-space: nowrap; font-size: 14px; display: inline-flex; align-items: center; gap: 6px; }
+.chip[aria-pressed="true"] { background: var(--fg); color: var(--panel); }
+.dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: none; }
+.dot.red { background: var(--red); } .dot.green { background: var(--green); } .dot.amber { background: var(--amber); }
+select.chip { appearance: none; padding-right: 26px;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: calc(100% - 14px) 55%, calc(100% - 9px) 55%; background-size: 5px 5px; background-repeat: no-repeat; }
+.counter { font-size: 13px; color: var(--muted); background: var(--panel); box-shadow: var(--shadow); border-radius: 6px;
+  padding: 3px 10px; align-self: flex-start; font-variant-numeric: tabular-nums; }
+
+/* Floating buttons */
+.fabs { position: fixed; z-index: 4; right: max(12px, var(--safe-r)); bottom: calc(var(--safe-b) + 24px);
+  display: flex; flex-direction: column; gap: 10px; transition: bottom .25s; }
+body.sheet-open .fabs { bottom: calc(var(--sheet-h, 50vh) + 12px); }
+.fab { width: 48px; height: 48px; border-radius: 50%; border: 0; background: var(--panel); box-shadow: var(--shadow);
+  display: grid; place-items: center; cursor: pointer; }
+.fab.on { color: var(--sel); }
+.listbtn { position: fixed; z-index: 4; left: 50%; transform: translateX(-50%); bottom: calc(var(--safe-b) + 24px);
+  border: 0; border-radius: 6px; padding: 12px 22px; background: var(--fg); color: var(--panel); box-shadow: var(--shadow);
+  font-weight: 700; letter-spacing: .05em; cursor: pointer; }
+body.sheet-open .listbtn { display: none; }
+
+/* Bottom sheet: a sheet of washi paper. .sheet moves and carries the shadow; .paper has the torn top edge and texture. */
+.sheet { position: fixed; z-index: 6; left: 0; right: 0; bottom: 0; height: 50vh; height: 50dvh; display: flex; flex-direction: column;
+  filter: drop-shadow(0 -3px 9px rgba(60, 40, 25, .28));
+  transform: translateY(105%); transition: transform .25s ease, height .25s ease; }
+.sheet.expanded { height: 85vh; height: 85dvh; }
+body.sheet-open .sheet { transform: none; }
+.paper { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; background: var(--panel);
+  clip-path: var(--deckle, none); overflow: hidden; }
+.paper::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: var(--tex-op); mix-blend-mode: var(--tex-blend);
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='.03 .35' numOctaves='4' seed='4'/><feColorMatrix values='0 0 0 0 .52  0 0 0 0 .42  0 0 0 0 .32  0 0 0 1.1 -.42'/></filter><rect width='300' height='300' filter='url(%23f)'/></svg>"); }
+.paper > * { position: relative; }
+.sheet-head { display: flex; align-items: center; gap: 8px; padding: 2px max(18px, var(--safe-r)) 4px max(18px, var(--safe-l)); }
+.grab { display: block; width: 100%; height: 22px; border: 0; background: transparent; cursor: pointer; padding: 0; flex: none; }
+.grab::before { content: ""; display: block; width: 40px; height: 5px; border-radius: 3px; background: var(--line); margin: 10px auto 0; }
+.sheet-title { flex: 1; min-width: 0; font: 700 19px var(--serif); letter-spacing: .04em; }
+.close { width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--chip); cursor: pointer; font-size: 17px; }
+.sheet-body { flex: 1; min-height: 0; overflow-y: auto; padding: 4px max(18px, var(--safe-r)) calc(var(--safe-b) + 24px) max(18px, var(--safe-l));
+  overscroll-behavior: contain; }
+@media (min-width: 760px) {
+  .sheet { left: auto; right: max(16px, var(--safe-r)); top: calc(var(--safe-t) + 16px); bottom: 16px; width: 400px;
+    height: auto; transform: translateX(120%); filter: drop-shadow(0 3px 12px rgba(60, 40, 25, .3)); }
+  .sheet.expanded { height: auto; }
+  .paper { clip-path: none; border-radius: 8px; }
+  .grab { display: none; }
+  body.sheet-open .fabs { bottom: 24px; right: 432px; }
+}
+
+/* Office detail */
+.jp { font: 700 24px/1.3 var(--serif); letter-spacing: .03em; margin: 0; }
+.area { color: var(--muted); font-size: 13px; border: 1px solid var(--line); border-radius: 3px; padding: 0 7px; }
+.addr { font-size: 13px; color: var(--muted); margin: 4px 0 0; user-select: text; }
+.warn { margin: 8px 0 0; padding: 4px 9px; border-left: 3px solid var(--amber); background: color-mix(in srgb, var(--amber) 16%, transparent);
+  color: var(--fg); font-size: 13px; }
+.multi { font-size: 13px; color: var(--muted); margin: 0 0 6px; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0 16px; }
+.btn { border: 1px solid var(--line); border-radius: 4px; padding: 7px 12px; background: transparent; cursor: pointer;
+  text-decoration: none; color: var(--fg); font-size: 14px; display: inline-flex; align-items: center; gap: 6px; }
+/* One design = one stamp slot in the collection book (corner marks, not a card) */
+.slot { position: relative; padding: 16px 14px 14px; margin: 6px 0 10px; }
+.slot::before, .slot::after, .slot > i::before, .slot > i::after { content: ""; position: absolute; width: 14px; height: 14px; border: 0 solid var(--line); }
+.slot::before { left: 0; top: 0; border-width: 1.5px 0 0 1.5px; } .slot::after { right: 0; top: 0; border-width: 1.5px 1.5px 0 0; }
+.slot > i::before { left: 0; bottom: 0; border-width: 0 0 1.5px 1.5px; } .slot > i::after { right: 0; bottom: 0; border-width: 0 1.5px 1.5px 0; }
+.slot-row { display: flex; gap: 14px; align-items: center; }
+.st { width: 118px; height: 118px; flex: none; display: grid; place-items: center; color: var(--green-ink); }
+.st svg { overflow: visible; }
+.slot-meta { min-width: 0; font-size: 14px; line-height: 1.5; }
+.slot-meta b { display: block; font: 700 17px/1.4 var(--serif); }
+.collect { border: 0; border-radius: 4px; padding: 12px; font-weight: 700; letter-spacing: .06em; cursor: pointer; background: var(--red); color: var(--red-ink);
+  width: 100%; margin-top: 12px; }
+.collect:active { transform: translateY(1px); }
+.undo { width: 100%; margin-top: 10px; border: 1px solid var(--line); border-radius: 4px; background: transparent; color: var(--muted);
+  padding: 8px; font-size: 13px; cursor: pointer; }
+.collected-on { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.collected-on input { border: 1px solid var(--line); border-radius: 4px; padding: 3px 6px; background: transparent; }
+.note-hint { font-size: 13px; color: var(--muted); margin: 8px 0 0; }
+.official { display: inline-block; margin-top: 8px; font-size: 13px; color: var(--muted); }
+.ended { font-size: 13px; color: var(--muted); margin: 8px 0 0; padding-left: 12px; border-left: 1px solid var(--line); }
+.hint { font-size: 12.5px; color: var(--muted); margin: 14px 0 0; }
+.press svg { animation: press .38s cubic-bezier(.2, .9, .3, 1.1) both; }
+@keyframes press {
+  0% { transform: rotate(-7deg) scale(1.5); opacity: 0; filter: blur(2px); }
+  55% { transform: rotate(-7deg) scale(.95); opacity: 1; filter: blur(0); }
+  100% { transform: rotate(-7deg) scale(1); }
+}
+
+/* List */
+.list { list-style: none; margin: 0; padding: 0; }
+.list li { border-bottom: 1px solid var(--line); }
+.list button { width: 100%; text-align: left; border: 0; background: transparent; padding: 10px 0; display: flex; gap: 12px;
+  align-items: center; cursor: pointer; }
+.list .mk { width: 30px; height: 30px; flex: none; }
+.list .name { flex: 1; min-width: 0; }
+.list .name b { display: block; font: 700 16px/1.35 var(--serif); letter-spacing: .02em; }
+.list .name small { color: var(--muted); }
+.list .dist { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 14px; }
+.list li.current { background: color-mix(in srgb, var(--sel) 14%, transparent); border-radius: 4px; }
+.list li.current button { padding-left: 8px; padding-right: 8px; }
+.list li.current .name small::after { content: "・剛剛看過"; color: var(--sel); font-weight: 700; }
+.back { border: 0; background: var(--chip); border-radius: 4px; padding: 5px 11px; cursor: pointer; font-size: 14px;
+  font-weight: 700; color: var(--fg); }
+.sheet-title .back + .area { margin-left: 6px; }
+.sel-marker { width: 44px; height: 44px; pointer-events: none; z-index: 1; }
+.sel-pin { width: 44px; height: 44px; display: block; filter: drop-shadow(0 2px 4px rgba(0,0,0,.3)); }
+.sel-bubble { position: absolute; left: 50%; bottom: calc(100% + 4px); transform: translateX(-50%); white-space: nowrap;
+  background: var(--sel); color: #fff; font-weight: 700; font-size: 13px; line-height: 1.35; padding: 5px 11px; border-radius: 6px;
+  box-shadow: 0 2px 10px rgba(0,0,0,.28); }
+.sel-bubble::after { content: ""; position: absolute; left: 50%; top: 100%; margin-left: -6px;
+  border: 6px solid transparent; border-top-color: var(--sel); border-bottom: 0; }
+.list-note { font-size: 13px; color: var(--muted); margin: 0 0 6px; }
+
+/* Settings */
+.settings p { margin: 0 0 10px; }
+.settings b { font: 700 24px var(--serif); color: var(--green-ink); }
+.settings .btn { margin: 0 8px 8px 0; }
+.toast { position: fixed; z-index: 10; left: 50%; top: calc(var(--safe-t) + 120px); transform: translateX(-50%);
+  background: var(--fg); color: var(--panel); padding: 8px 14px; border-radius: 6px; font-size: 14px; opacity: 0;
+  transition: opacity .2s; pointer-events: none; }
+.toast.show { opacity: 1; }
+.maplibregl-ctrl-attrib { font-size: 10px; background: color-mix(in srgb, var(--panel) 85%, transparent) !important; color: var(--muted); }
+.maplibregl-ctrl-attrib a { color: var(--muted); }
+:focus-visible { outline: 2px solid var(--sel); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .sheet, .fabs { transition: none; } .press svg { animation: none; } }
+</style>
+</head>
+<body>
+<div id="map" aria-label="風景印地圖"></div>
+
+<div class="top">
+  <div class="searchrow">
+    <label class="search">
+      <span class="stamp" aria-hidden="true">〒</span>
+      <input id="q" type="search" placeholder="搜尋郵局名、地名（例：浅草、上野）" autocomplete="off">
+    </label>
+    <button class="iconbtn" id="settingsBtn" aria-label="設定與備份">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+    </button>
+  </div>
+  <div class="chips" role="toolbar" aria-label="篩選">
+    <button class="chip" data-filter="todo" aria-pressed="true"><span class="dot red"></span>未收集</button>
+    <button class="chip" data-filter="done" aria-pressed="false"><span class="dot green"></span>已收集</button>
+    <button class="chip" data-filter="all" aria-pressed="false">全部</button>
+    <button class="chip" data-filter="soon" aria-pressed="false"><span class="dot amber"></span>即將廢止／新圖案</button>
+    <select class="chip" id="area" aria-label="地區"><option value="">全部地區</option></select>
+  </div>
+  <div class="counter" id="counter"></div>
+</div>
+
+<div class="fabs">
+  <button class="fab" id="locateBtn" aria-label="顯示我的位置">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+  </button>
+</div>
+<button class="listbtn" id="listBtn">附近清單</button>
+
+<section class="sheet" id="sheet" aria-live="polite">
+  <div class="paper">
+    <button class="grab" id="grabBtn" aria-label="展開或縮小資料面板"></button>
+    <div class="sheet-head">
+      <div class="sheet-title" id="sheetTitle"></div>
+      <button class="close" id="closeBtn" aria-label="關閉">✕</button>
+    </div>
+    <div class="sheet-body" id="sheetBody"></div>
+  </div>
+</section>
+<div class="toast" id="toast" role="status"></div>
+<input type="file" id="importFile" accept="application/json,.json" hidden>
+
+<script src="vendor/maplibre-gl.js"></script>
+<script>
+"use strict";
+const STORE_KEY = "fukeiin.collected.v1";   // { [designId]: "YYYY-MM-DD" }
+const SOON_DAYS = 45;
+const today = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; })();
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+// Torn paper edge for the sheet (a clip-path shared through a CSS variable; the desktop side panel ignores it)
+(() => {
+  let seed = 5; const r = () => (seed = (seed * 9301 + 49297) % 233280) / 233280, n = 50, p = [];
+  for (let i = 0; i <= n; i++) p.push(`${(i / n * 100).toFixed(2)}% ${(1 + r() * 5).toFixed(1)}px`);
+  document.documentElement.style.setProperty("--deckle", `polygon(0 100%,${p.join(",")},100% 100%)`);
+})();
+
+let DATA = null, offices = [], byId = new Map();
+let collected = load();
+let filter = "todo", area = "", query = "", me = null, openId = null;
+
+function load() { try { return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch { return {}; } }
+function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(collected)); } catch { toast("無法儲存，請確認瀏覽器沒有開啟無痕模式"); } }
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2200); }
+
+// A design is "current" unless its abolish date has passed; an upcoming design counts once it has started.
+const daysUntil = (d) => d ? Math.round((new Date(d) - new Date(today)) / 864e5) : null;
+const currentDesigns = (o) => o.designs.filter((d) => !(d.endsOn && d.endsOn < today));
+function status(o) {
+  const ds = currentDesigns(o);
+  const got = ds.filter((d) => collected[d.id]).length;
+  return { total: ds.length, got, done: ds.length > 0 && got === ds.length, partial: got > 0 && got < ds.length };
+}
+function isSoon(o) {
+  return currentDesigns(o).some((d) => {
+    const e = daysUntil(d.endsOn), s = daysUntil(d.startsOn);
+    return (e !== null && e >= 0 && e <= SOON_DAYS) || (s !== null && s >= -14 && s <= SOON_DAYS);
+  });
+}
+// An office whose every design has passed its abolish date no longer has a stamp to collect,
+// even if the data has not been refreshed since.
+const active = (o) => currentDesigns(o).length > 0;
+function visible(o) {
+  const st = status(o);
+  if (!active(o)) return false;
+  if (filter === "todo" && st.done) return false;
+  if (filter === "done" && st.got === 0) return false;
+  if (filter === "soon" && !isSoon(o)) return false;
+  if (area && o.area !== area) return false;
+  if (query && !(o.name + o.address).includes(query)) return false;
+  return true;
+}
+function geojson() {
+  return { type: "FeatureCollection", features: offices.filter(visible).map((o) => {
+    const st = status(o);
+    return { type: "Feature", id: o.id, geometry: { type: "Point", coordinates: [o.lng, o.lat] },
+      properties: { id: o.id, s: st.done ? "done" : st.partial ? "partial" : "todo", soon: isSoon(o) ? 1 : 0, name: o.name.replace(/郵便局$/, "") } };
+  }) };
+}
+function refresh() {
+  const src = map.getSource("offices");
+  if (src) src.setData(geojson());
+  const all = offices.filter((o) => active(o) && (!area || o.area === area));
+  const got = all.filter((o) => status(o).done).length;
+  $("#counter").textContent = `${area || "東京都"}：已收集 ${got} / ${all.length} 間郵局`;
+  if (openId === "list") showList(true); else if (openId) { showOffice(openId); selectOffice(openId); }
+}
+
+// ---------- Map ----------
+const map = new maplibregl.Map({
+  container: "map",
+  style: "https://tiles.openfreemap.org/styles/liberty",
+  center: [139.75, 35.69], zoom: 11, minZoom: 4, maxZoom: 18, attributionControl: { compact: true, customAttribution: "個人製作，非日本郵便官方網站" },
+});
+const geo = new maplibregl.GeolocateControl({ positionOptions: { enableHighAccuracy: true }, trackUserLocation: true, showAccuracyCircle: true });
+map.addControl(geo, "bottom-left");
+document.querySelector(".maplibregl-ctrl-geolocate")?.closest(".maplibregl-ctrl-group")?.setAttribute("hidden", "");
+geo.on("geolocate", (e) => { me = [e.coords.longitude, e.coords.latitude]; $("#locateBtn").classList.add("on"); if (openId === "list") showList(); });
+geo.on("error", (e) => toast(e.code === 1 ? "沒有定位權限：請到瀏覽器設定允許此網站使用位置" : "暫時無法取得位置"));
+$("#locateBtn").onclick = () => geo.trigger();
+
+// Warm the base map to match the milk-tea theme. Only colours change; every layer, label and halo stays,
+// so the map reads exactly as before.
+function recolorMap() {
+  const dark = matchMedia("(prefers-color-scheme: dark)").matches;
+  const C = dark ? {
+    land: "#312A25", land2: "#2C2622", park: "#38402F", wood: "#33392B", hosp: "#3A2D2C", water: "#2D3C44", waterLine: "#35505A", building: "#3A322C",
+    road: "#4A4038", casing: "#2A2420", major: "#6A5636", majorCasing: "#2A2420", motor: "#7A5F34", rail: "#6A5E52",
+    ink: "#E8DCCB", muted: "#B5A590", waterText: "#8FB1BC", transit: "#8FB1D0", halo: "rgba(43,36,32,.85)"
+  } : {
+    land: "#F3EBDD", land2: "#EFE6D8", park: "#D3D9BD", wood: "#C8D1B0", hosp: "#EBDDD0", water: "#C3D3D4", waterLine: "#B3C7CA", building: "#E6DBC9",
+    road: "#FFFAF2", casing: "#DCCFBC", major: "#F6E3B5", majorCasing: "#D9B98A", motor: "#F0C98A", rail: "#BFB2A0",
+    ink: "#4A3A30", muted: "#6B5849", waterText: "#4F7480", transit: "#4C6B80", halo: "rgba(251,245,234,.85)"
+  };
+  const set = (id, prop, v) => { try { map.setPaintProperty(id, prop, v); } catch {} };
+  for (const l of map.getStyle().layers) {
+    const id = l.id;
+    if (l.type === "background") set(id, "background-color", C.land);
+    else if (l.type === "fill") {
+      if (/^water/.test(id)) set(id, "fill-color", C.water);
+      else if (id === "landcover_wood") set(id, "fill-color", C.wood);
+      else if (/park|grass|pitch|track|cemetery|school/.test(id)) set(id, "fill-color", C.park);
+      else if (id === "landuse_hospital") set(id, "fill-color", C.hosp);
+      else if (id === "landuse_residential" || id === "aeroway_fill") set(id, "fill-color", C.land2);
+      else if (id === "building") set(id, "fill-color", C.building);
+    } else if (l.type === "fill-extrusion") set(id, "fill-extrusion-color", C.building);
+    else if (l.type === "line") {
+      const major = /motorway|trunk|primary|secondary|tertiary|link/.test(id);
+      if (/waterway/.test(id)) set(id, "line-color", C.waterLine);
+      else if (/rail/.test(id)) set(id, "line-color", C.rail);
+      else if (id === "park_outline") set(id, "line-color", C.park);
+      else if (/casing/.test(id)) set(id, "line-color", major ? C.majorCasing : C.casing);
+      else if (/road_|tunnel_|bridge_/.test(id)) set(id, "line-color", /motorway/.test(id) ? C.motor : major ? C.major : C.road);
+    } else if (l.type === "symbol" && l.paint && l.paint["text-color"] !== undefined) {
+      const c = /water|waterway/.test(id) ? C.waterText : id === "poi_transit" ? C.transit : /^poi|highway-name/.test(id) ? C.muted : C.ink;
+      set(id, "text-color", c); set(id, "text-halo-color", C.halo);
+    }
+  }
+}
+map.on("load", async () => {
+  recolorMap();
+  // Show Japanese place names (they match the signs you'll see on the street)
+  for (const l of map.getStyle().layers) {
+    if (l.type === "symbol" && map.getLayoutProperty(l.id, "text-field"))
+      map.setLayoutProperty(l.id, "text-field", ["coalesce", ["get", "name:ja"], ["get", "name"]]);
+  }
+  map.addSource("offices", { type: "geojson", data: geojson() });
+  const color = ["match", ["get", "s"], "done", cssVar("--green"), cssVar("--red")];
+  // Zoomed out: small dots. Zoomed in to street level (ICON_ZOOM+): 〒 icons.
+  // Dots and icons both exist at every zoom and swap with paint opacity, which follows the live zoom.
+  // (A layer minzoom/maxzoom would wait for new map tiles to load, so icons showed up late.)
+  const dotsOn = ["step", ["zoom"], 1, ICON_ZOOM, 0], iconsOn = ["step", ["zoom"], 0, ICON_ZOOM, 1];
+  map.addLayer({ id: "soon-ring", type: "circle", source: "offices", filter: ["==", ["get", "soon"], 1],
+    paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 8, 5, 11, 7, 13, 10, 16, 15], "circle-color": "transparent",
+      "circle-stroke-color": cssVar("--amber"), "circle-stroke-width": 3, "circle-stroke-opacity": dotsOn } });
+  map.addLayer({ id: "offices", type: "circle", source: "offices",
+    paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 8, 2.5, 11, 4, 13, 6.5, 16, 10],
+      "circle-color": ["case", ["==", ["get", "s"], "partial"], cssVar("--halo"), color],
+      "circle-stroke-color": color, "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 8, 0.5, 12, 1.5, 14, 2.5],
+      "circle-opacity": dotsOn, "circle-stroke-opacity": dotsOn } });
+  await addIcons();
+  map.addLayer({ id: "office-icons", type: "symbol", source: "offices",
+    layout: { "icon-image": ["concat", "pin-", ["get", "s"], ["case", ["all", ["==", ["get", "soon"], 1], ["!=", ["get", "s"], "done"]], "-soon", ""]],
+      // Fixed size: a zoom-based size is worked out per map tile, so icons from older and newer tiles
+      // showed up at different sizes while the map loaded.
+      "icon-size": 0.7,
+      "icon-allow-overlap": true, "icon-ignore-placement": true,
+      // draw not-yet-collected on top of collected
+      "symbol-sort-key": ["match", ["get", "s"], "done", 0, 1] },
+    paint: { "icon-opacity": iconsOn } });
+  map.addLayer({ id: "office-labels", type: "symbol", source: "offices", minzoom: ICON_ZOOM - 1,
+    layout: { "text-field": ["get", "name"], "text-size": 12, "text-offset": [0, 1.7], "text-anchor": "top", "text-optional": true },
+    paint: { "text-color": cssVar("--fg"), "text-halo-color": cssVar("--halo"), "text-halo-width": 1.5, "text-opacity": iconsOn } });
+  // Only the layer that is visible at the current zoom reacts to taps.
+  const live = (id) => (id === "office-icons") === (map.getZoom() >= ICON_ZOOM);
+  for (const id of ["offices", "office-icons"]) {
+    map.on("click", id, (e) => { if (live(id)) openOffice(e.features[0].properties.id); });
+    map.on("mouseenter", id, () => { if (live(id)) map.getCanvas().style.cursor = "pointer"; });
+    map.on("mouseleave", id, () => map.getCanvas().style.cursor = "");
+  }
+});
+function cssVar(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+
+// 〒 round icons (design A). One image per state, drawn from SVG at 2x for sharp edges.
+const ICON_ZOOM = 14;
+function pinSvg(state, soon) {
+  const red = cssVar("--red"), green = cssVar("--green"), amber = cssVar("--amber"), halo = cssVar("--halo");
+  const c = state === "done" ? green : red, partial = state === "partial";
+  const fill = partial ? halo : c, ink = partial ? red : "#fff";
+  const ring = soon ? amber : partial ? red : halo;
+  const mark = `<g stroke="${ink}" stroke-width="2.6" stroke-linecap="round"><path d="M16 17.2h16M16 22.8h16M24 22.8v9.6"/></g>`;
+  const badge = soon
+    ? `<circle cx="38" cy="10" r="7" fill="${amber}" stroke="${halo}" stroke-width="2"/><path d="M38 6.5v4.2" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="38" cy="13.6" r="1.3" fill="#fff"/>`
+    : state === "done"
+    ? `<circle cx="38" cy="10" r="7" fill="${halo}" stroke="${green}" stroke-width="2"/><path d="M34.5 10l2.5 2.8 4.6-5.2" fill="none" stroke="${green}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`
+    : partial
+    ? `<circle cx="38" cy="10" r="7" fill="${halo}" stroke="${red}" stroke-width="2"/><path d="M38 4a6 6 0 0 1 0 12z" fill="${red}"/>`
+    : "";
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 48 48">
+    <circle cx="24" cy="24" r="17" fill="${fill}" stroke="${ring}" stroke-width="${soon ? 4 : 2.5}"/>${mark}${badge}</svg>`;
+}
+const pinUrls = new Map();
+function pinUrl(state, soon) {
+  const k = state + soon; if (!pinUrls.has(k)) pinUrls.set(k, "data:image/svg+xml;charset=utf-8," + encodeURIComponent(pinSvg(state, soon)));
+  return pinUrls.get(k);
+}
+function addIcons() {
+  const variants = [["todo", false], ["todo", true], ["partial", false], ["partial", true], ["done", false]];
+  return Promise.all(variants.map(([s, soon]) => new Promise((resolve) => {
+    const img = new Image(96, 96);
+    img.onload = () => {
+      const cv = Object.assign(document.createElement("canvas"), { width: 96, height: 96 });
+      const ctx = cv.getContext("2d"); ctx.drawImage(img, 0, 0, 96, 96);
+      map.addImage(`pin-${s}${soon ? "-soon" : ""}`, ctx.getImageData(0, 0, 96, 96), { pixelRatio: 2 });
+      resolve();
+    };
+    img.onerror = resolve;
+    img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(pinSvg(s, soon));
+  })));
+}
+
+// ---------- Sheet ----------
+function openSheet(title, html) {
+  $("#sheetTitle").innerHTML = title; $("#sheetBody").innerHTML = html;
+  document.body.classList.add("sheet-open");
+  requestAnimationFrame(() => document.body.style.setProperty("--sheet-h", $("#sheet").offsetHeight + "px"));
+}
+function closeSheet() {
+  document.body.classList.remove("sheet-open"); $("#sheet").classList.remove("expanded");
+  openId = null; fromList = false; selectOffice(null);
+}
+$("#closeBtn").onclick = closeSheet;
+$("#grabBtn").onclick = () => {
+  $("#sheet").classList.toggle("expanded");
+  setTimeout(() => document.body.style.setProperty("--sheet-h", $("#sheet").offsetHeight + "px"), 260);
+};
+
+let fromList = false, listFrom = null, lastViewed = null;
+// The office you opened: a slightly larger 〒 icon with its name in a blue bubble above it.
+// It is an HTML marker on top of the map, so it shows up the moment you tap and sits exactly on the office,
+// instead of waiting for map tiles to load like a map layer would.
+let selMarker = null;
+function selectOffice(id) {
+  const o = id && byId.get(id);
+  if (!o) { selMarker?.remove(); selMarker = null; return; }
+  const st = status(o), soon = isSoon(o) && !st.done;
+  const state = st.done ? "done" : st.partial ? "partial" : "todo";
+  const el = selMarker?.getElement() || Object.assign(document.createElement("div"), { className: "sel-marker" });
+  el.innerHTML = `<div class="sel-bubble">${esc(o.name)}</div>
+    <img class="sel-pin" alt="" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(pinSvg(state, soon))}">`;
+  if (!selMarker) selMarker = new maplibregl.Marker({ element: el, anchor: "center" });
+  selMarker.setLngLat([o.lng, o.lat]).addTo(map);
+}
+function openOffice(id, viaList = false) {
+  fromList = viaList; lastViewed = id;
+  openId = id; const o = byId.get(id); showOffice(id); selectOffice(id);
+  $("#sheetBody").scrollTop = 0;  // a new office starts at the top (re-renders after 已收集 keep their place)
+  // Keep the office (and the name bubble above it) in the open area between the top bar and the panel.
+  const top = $(".top").getBoundingClientRect().bottom + 40;
+  const pad = window.innerWidth >= 760 ? { right: 420, top } : { bottom: $("#sheet").offsetHeight, top };
+  map.easeTo({ center: [o.lng, o.lat], zoom: Math.max(map.getZoom(), 14), padding: pad, duration: 500 });
+}
+function fmtDate(d) { return d ? d.replace(/^(\d{4})-(\d{2})-(\d{2})$/, (_, y, m, dd) => `${y}/${+m}/${+dd}`) : "—"; }
+// The collected stamp: a double-ring seal with the office name on the top arc and the collected date on the bottom arc.
+// The SVG filter roughens the edge and leaves small gaps in the ink, like a real impression.
+let stampN = 0, justCollected = null;
+function stampSvg(name, date, state) {
+  if (state !== "done") return `<svg width="118" height="118" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="55" fill="none" stroke="var(--red)" stroke-opacity=".6" stroke-width="2" stroke-dasharray="5 5"/><path d="M60 50v20M50 60h20" stroke="var(--red)" stroke-opacity=".35" stroke-width="1.5"/><text x="60" y="90" text-anchor="middle" font-size="11" fill="var(--muted)">尚未押印</text></svg>`;
+  const u = "st" + (++stampN), n = [...name].length, fs = n <= 7 ? 11.5 : n <= 9 ? 10 : n <= 11 ? 9 : 8;
+  return `<svg width="118" height="118" viewBox="0 0 120 120" style="transform:rotate(-7deg)" role="img" aria-label="已押印：${esc(name)}，${esc(date)}">
+    <defs><filter id="r${u}" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" result="d"/>
+      <feTurbulence type="fractalNoise" baseFrequency=".35" numOctaves="3" seed="3" result="m"/>
+      <feColorMatrix in="m" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -3.2 2.55" result="mm"/>
+      <feComposite in="d" in2="mm" operator="in"/></filter>
+      <path id="t${u}" d="M19 60A41 41 0 0 1 101 60"/><path id="b${u}" d="M8 60A52 52 0 0 0 112 60"/></defs>
+    <g filter="url(#r${u})" fill="currentColor" stroke="currentColor" font-family="var(--serif)">
+      <circle cx="60" cy="60" r="57" fill="none" stroke-width="3.2"/><circle cx="60" cy="60" r="34" fill="none" stroke-width="1.2"/>
+      <text stroke="none" font-size="${fs}" font-weight="700" text-anchor="middle"><textPath href="#t${u}" startOffset="50%" textLength="${Math.min(n * fs * 1.08, 118)}" lengthAdjust="spacing">${esc(name)}</textPath></text>
+      <text stroke="none" font-size="10" font-weight="700" text-anchor="middle" letter-spacing="1" font-family="var(--font)"><textPath href="#b${u}" startOffset="50%">${esc(date)}</textPath></text>
+      <text stroke="none" x="60" y="62" font-size="25" font-weight="700" text-anchor="middle">〒</text>
+      <text stroke="none" x="60" y="80" font-size="10" font-weight="700" text-anchor="middle" letter-spacing="2">風景印</text>
+    </g></svg>`;
+}
+function showOffice(id) {
+  const o = byId.get(id); const st = status(o);
+  const pressed = justCollected; justCollected = null;
+  const nav = `https://www.google.com/maps/dir/?api=1&destination=${o.lat},${o.lng}&travelmode=walking`;
+  const gsearch = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(o.name + " " + o.address)}`;
+  const slot = (d) => {
+    const got = collected[d.id];
+    const e = daysUntil(d.endsOn), s = daysUntil(d.startsOn);
+    const warn = e !== null ? `⚠️ 這款將於 ${fmtDate(d.endsOn)} 廢止（還有 ${e} 天）`
+      : s !== null && s > 0 ? `🆕 新圖案 ${fmtDate(d.startsOn)} 開始使用（${s} 天後）`
+      : s !== null && s > -14 ? `🆕 新圖案，${fmtDate(d.startsOn)} 開始使用` : "";
+    return `<div class="slot"><i></i>
+      <div class="slot-row">
+        <div class="st${pressed === d.id ? " press" : ""}">${stampSvg(o.name, got ? got.replace(/-/g, ".") : "", got ? "done" : "empty")}</div>
+        <div class="slot-meta"><b>${d.start ? fmtDate(d.start) + " 起使用" : "使用開始日不明"}</b>${warn ? `<div class="warn">${warn}</div>` : "目前使用中"}</div>
+      </div>
+      ${d.hasNote ? `<p class="note-hint">ℹ️ 官網上有這款的備註（例如廢止公告、郵寄押印方式），請到官網查看</p>` : ""}
+      ${got
+        ? `<label class="collected-on">收集日期 <input type="date" data-date="${d.id}" value="${got}" max="${today}"></label>
+           <button class="undo" data-toggle="${d.id}">已收集（點一下取消）</button>`
+        : `<button class="collect" data-toggle="${d.id}">標記為已收集</button>`}
+      <a class="official" href="${d.url}" target="_blank" rel="noopener">在日本郵便官網看圖案和說明 ↗</a>
+    </div>`;
+  };
+  const ended = (d) => `<p class="ended">${d.start ? fmtDate(d.start) + " 起的" : ""}舊款，已於 ${fmtDate(d.endsOn)} 廢止　<a class="official" style="margin:0" href="${d.url}" target="_blank" rel="noopener">官網 ↗</a></p>`;
+  const live = currentDesigns(o), gone = o.designs.filter((d) => d.endsOn && d.endsOn < today);
+  const designs = live.map(slot).join("") + gone.map(ended).join("");
+  const multi = st.total > 1 ? `<p class="multi">這間郵局有 ${st.total} 款風景印，已收集 ${st.got} 款</p>` : "";
+  const back = fromList ? `<button class="back" id="backBtn">← 附近清單</button>` : "";
+  openSheet(`${back}<span class="area">${esc(o.area || "")}</span>`, `
+    <h2 class="jp">${esc(o.name)}</h2>
+    <p class="addr">〒${esc(o.zip || "")} ${esc(o.address)}</p>
+    ${o.approx ? `<div class="warn">📍 地圖位置為大約位置，請以地址為準</div>` : ""}
+    <div class="actions">
+      <a class="btn" href="${nav}" target="_blank" rel="noopener">🧭 導航</a>
+      <a class="btn" href="${gsearch}" target="_blank" rel="noopener">🕘 查營業時間</a>
+    </div>
+    ${multi}${designs}
+    <p class="hint">風景印需在郵便窗口的營業時間內押印，很多小郵局週末不營業，出發前請先確認時間。</p>`);
+}
+$("#sheetBody").addEventListener("click", (e) => {
+  const t = e.target.closest("[data-toggle]"); if (t) {
+    const id = t.dataset.toggle;
+    if (collected[id]) { delete collected[id]; toast("已取消收集"); }
+    else { collected[id] = today; justCollected = id; toast("已收集"); try { navigator.vibrate?.(15); } catch {} }
+    save(); refresh(); return;
+  }
+  const li = e.target.closest("[data-office]"); if (li) openOffice(+li.dataset.office, true);
+});
+$("#sheetBody").addEventListener("change", (e) => {
+  const t = e.target.closest("[data-date]"); if (t && t.value) { collected[t.dataset.date] = t.value; save(); refresh(); toast("已更新日期"); }
+});
+
+// ---------- Nearby list ----------
+function dist(a, b) {
+  const R = 6371e3, r = Math.PI / 180, dLat = (b[1] - a[1]) * r, dLng = (b[0] - a[0]) * r;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a[1] * r) * Math.cos(b[1] * r) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+const fmtDist = (m) => m < 1000 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toFixed(m < 10000 ? 1 : 0)} km`;
+function showList(keepOrigin = false) {
+  openId = "list"; fromList = false; selectOffice(null);
+  if (!keepOrigin || !listFrom) listFrom = me || map.getCenter().toArray();
+  const from = me || listFrom;
+  const items = offices.filter(visible).map((o) => ({ o, m: dist(from, [o.lng, o.lat]) })).sort((a, b) => a.m - b.m).slice(0, 40);
+  openSheet("附近清單", `
+    <p class="list-note">${me ? "依離你的距離排序" : "依離地圖中心的距離排序（按 📍 可改用你的位置）"}・最多顯示 40 間</p>
+    <ul class="list">${items.map(({ o, m }) => { const st = status(o); return `<li${o.id === lastViewed ? ' class="current"' : ""}><button data-office="${o.id}">
+      <img class="mk" alt="" src="${pinUrl(st.done ? "done" : st.partial ? "partial" : "todo", isSoon(o) && !st.done)}">
+      <span class="name"><b>${esc(o.name)}</b><small>${esc(o.area || "")}${st.total > 1 ? `・${st.got}/${st.total} 款` : ""}</small></span>
+      <span class="dist">${fmtDist(m)}</span></button></li>`; }).join("") || "<li class='list-note'>沒有符合條件的郵局</li>"}</ul>`);
+}
+$("#listBtn").onclick = () => { lastViewed = null; showList(); $("#sheetBody").scrollTop = 0; };
+$("#sheetTitle").addEventListener("click", (e) => {
+  if (!e.target.closest("#backBtn")) return;
+  showList(true);
+  $("#sheetBody").querySelector(".list li.current")?.scrollIntoView({ block: "center" });
+});
+
+// ---------- Filters ----------
+document.querySelectorAll("[data-filter]").forEach((b) => b.onclick = () => {
+  filter = b.dataset.filter;
+  document.querySelectorAll("[data-filter]").forEach((x) => x.setAttribute("aria-pressed", x === b));
+  refresh();
+});
+$("#area").onchange = (e) => {
+  area = e.target.value; refresh();
+  const sel = offices.filter((o) => active(o) && (!area || o.area === area));
+  if (sel.length) {
+    const b = sel.reduce((bb, o) => bb.extend([o.lng, o.lat]), new maplibregl.LngLatBounds([sel[0].lng, sel[0].lat], [sel[0].lng, sel[0].lat]));
+    map.fitBounds(b, { padding: 60, maxZoom: 14, duration: 600 });
+  }
+};
+let qt; $("#q").oninput = (e) => { clearTimeout(qt); qt = setTimeout(() => { query = e.target.value.trim(); refresh(); }, 200); };
+
+// ---------- Settings & backup ----------
+$("#settingsBtn").onclick = () => {
+  openId = null;
+  const n = Object.keys(collected).length;
+  openSheet("設定與備份", `<div class="settings">
+    <p>已收集 <b>${n}</b> 款風景印。紀錄存在這支手機的瀏覽器裡，換手機或在電腦上看之前，請先匯出備份檔，再到另一台裝置匯入。</p>
+    <button class="btn" id="exportBtn">⬇︎ 匯出備份</button>
+    <button class="btn" id="importBtn">⬆︎ 匯入備份</button>
+    <p class="hint">本網站為個人製作，與日本郵便株式會社無關，也不是官方網站。<br>
+      資料來源：日本郵便「風景印」頁面，更新於 ${esc(DATA.updated)}。風景印會新增或廢止，實際狀況以官網為準。<br>
+      <a href="https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/" target="_blank" rel="noopener">日本郵便 風景印官網 ↗</a></p>
+  </div>`);
+  $("#exportBtn").onclick = () => {
+    const blob = new Blob([JSON.stringify({ app: "fukeiin-map", exported: new Date().toISOString(), collected }, null, 1)], { type: "application/json" });
+    const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: `風景印收集-${today}.json` });
+    document.body.append(a); a.click(); a.remove();
+  };
+  $("#importBtn").onclick = () => $("#importFile").click();
+};
+$("#importFile").onchange = async (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const j = JSON.parse(await f.text()); const c = j.collected || j;
+    let n = 0; for (const [k, v] of Object.entries(c)) if (/^\d+$/.test(k) && /^\d{4}-\d{2}-\d{2}$/.test(v)) { if (!collected[k]) n++; collected[k] = v; }
+    save(); refresh(); toast(`已匯入，新增 ${n} 款`);
+  } catch { toast("這個檔案無法讀取，請選擇從這裡匯出的備份檔"); }
+  e.target.value = "";
+};
+
+// ---------- Boot ----------
+fetch("data/tokyo.json").then((r) => r.json()).then((d) => {
+  DATA = d; offices = d.offices; offices.forEach((o) => byId.set(o.id, o));
+  const areas = [...new Set(offices.map((o) => o.area).filter(Boolean))].sort((a, b) => a.localeCompare(b, "ja"));
+  $("#area").insertAdjacentHTML("beforeend", areas.map((a) => `<option>${esc(a)}</option>`).join(""));
+  refresh();
+}).catch(() => toast("資料載入失敗，請重新整理"));
+</script>
+</body>
+</html>
