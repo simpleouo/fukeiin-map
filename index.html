@@ -13,6 +13,7 @@
   --red-ink: #fff;
   --green: #2f7d57;      /* collected */
   --amber: #c77700;      /* ending soon / new design */
+  --sel: #1f6fd1;        /* the office you are looking at */
   --bg: #ffffff;
   --panel: #ffffff;
   --fg: #1d1f24;
@@ -28,7 +29,7 @@
 }
 @media (prefers-color-scheme: dark) {
   :root { --bg: #15171c; --panel: #1f2229; --fg: #eceef2; --muted: #a0a6b2; --line: #343842; --chip: #2a2e36;
-          --red: #e8384f; --green: #45a877; --amber: #e69a2e; --shadow: 0 4px 20px rgba(0,0,0,.5); color-scheme: dark; }
+          --red: #e8384f; --green: #45a877; --amber: #e69a2e; --sel: #5aa2f5; --shadow: 0 4px 20px rgba(0,0,0,.5); color-scheme: dark; }
 }
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
@@ -129,6 +130,12 @@ details.note summary { cursor: pointer; }
 .list .name b { display: block; font-weight: 600; }
 .list .name small { color: var(--muted); }
 .list .dist { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 14px; }
+.list li.current { background: color-mix(in srgb, var(--sel) 12%, transparent); border-radius: 10px; }
+.list li.current button { padding-left: 8px; padding-right: 8px; }
+.list li.current .name small::after { content: "・剛剛看過"; color: var(--sel); }
+.back { border: 0; background: var(--chip); border-radius: 999px; padding: 6px 12px 6px 10px; cursor: pointer; font-size: 14px;
+  font-weight: 600; color: var(--fg); }
+.sheet-title .area { margin-left: 6px; }
 .list-note { font-size: 13px; color: var(--muted); margin: 0 0 6px; }
 
 /* Settings */
@@ -241,7 +248,7 @@ function refresh() {
   const all = offices.filter((o) => active(o) && (!area || o.area === area));
   const got = all.filter((o) => status(o).done).length;
   $("#counter").textContent = `${area || "東京都"}：已收集 ${got} / ${all.length} 間郵局`;
-  if (openId === "list") showList(); else if (openId) showOffice(openId);
+  if (openId === "list") showList(true); else if (openId) { showOffice(openId); selectOffice(openId); }
 }
 
 // ---------- Map ----------
@@ -290,6 +297,18 @@ map.on("load", async () => {
   map.addLayer({ id: "office-labels", type: "symbol", source: "offices", minzoom: ICON_ZOOM - 1,
     layout: { "text-field": ["get", "name"], "text-size": 12, "text-offset": [0, 1.7], "text-anchor": "top", "text-optional": true },
     paint: { "text-color": "#1d1f24", "text-halo-color": "#ffffff", "text-halo-width": 1.5, "text-opacity": iconsOn } });
+  // The office you opened: blue halo, larger icon and its name always shown, drawn above everything else.
+  map.addSource("selected", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+  map.addLayer({ id: "sel-halo", type: "circle", source: "selected",
+    paint: { "circle-radius": ["step", ["zoom"], 14, ICON_ZOOM, 24], "circle-color": cssVar("--sel"), "circle-opacity": 0.2,
+      "circle-stroke-color": cssVar("--sel"), "circle-stroke-width": 3 } });
+  map.addLayer({ id: "sel-icon", type: "symbol", source: "selected",
+    layout: { "icon-image": ["concat", "pin-", ["get", "s"], ["case", ["all", ["==", ["get", "soon"], 1], ["!=", ["get", "s"], "done"]], "-soon", ""]],
+      "icon-size": 0.95, "icon-allow-overlap": true, "icon-ignore-placement": true,
+      "text-field": ["get", "name"], "text-size": 14, "text-offset": [0, 2.1], "text-anchor": "top",
+      "text-allow-overlap": true, "text-ignore-placement": true },
+    paint: { "text-color": cssVar("--sel"), "text-halo-color": "#ffffff", "text-halo-width": 2 } });
+  if (openId && openId !== "list") selectOffice(openId);
   // Only the layer that is visible at the current zoom reacts to taps.
   const live = (id) => (id === "office-icons") === (map.getZoom() >= ICON_ZOOM);
   for (const id of ["offices", "office-icons"]) {
@@ -339,15 +358,29 @@ function openSheet(title, html) {
   document.body.classList.add("sheet-open");
   requestAnimationFrame(() => document.body.style.setProperty("--sheet-h", $("#sheet").offsetHeight + "px"));
 }
-function closeSheet() { document.body.classList.remove("sheet-open"); $("#sheet").classList.remove("expanded"); openId = null; }
+function closeSheet() {
+  document.body.classList.remove("sheet-open"); $("#sheet").classList.remove("expanded");
+  openId = null; fromList = false; selectOffice(null);
+}
 $("#closeBtn").onclick = closeSheet;
 $("#grabBtn").onclick = () => {
   $("#sheet").classList.toggle("expanded");
   setTimeout(() => document.body.style.setProperty("--sheet-h", $("#sheet").offsetHeight + "px"), 260);
 };
 
-function openOffice(id) {
-  openId = id; const o = byId.get(id); showOffice(id);
+let fromList = false, listFrom = null, lastViewed = null;
+function selectOffice(id) {
+  const src = map.getSource && map.getSource("selected"); if (!src) return;
+  const f = id ? geojson().features.find((x) => x.properties.id === id) : null;
+  const o = id && byId.get(id);
+  // An office hidden by the current filter (e.g. just marked collected under 未收集) is still highlighted.
+  const feat = f || (o && { type: "Feature", geometry: { type: "Point", coordinates: [o.lng, o.lat] },
+    properties: { id, s: status(o).done ? "done" : status(o).partial ? "partial" : "todo", soon: isSoon(o) ? 1 : 0, name: o.name.replace(/郵便局$/, "") } });
+  src.setData({ type: "FeatureCollection", features: feat ? [feat] : [] });
+}
+function openOffice(id, viaList = false) {
+  fromList = viaList; lastViewed = id;
+  openId = id; const o = byId.get(id); showOffice(id); selectOffice(id);
   const pad = window.innerWidth >= 760 ? { right: 420 } : { bottom: $("#sheet").offsetHeight };
   map.easeTo({ center: [o.lng, o.lat], zoom: Math.max(map.getZoom(), 14), padding: pad, duration: 500 });
 }
@@ -379,7 +412,8 @@ function showOffice(id) {
     </div>`;
   }).join("");
   const multi = st.total > 1 ? `<div class="warn">這間郵局有 ${st.total} 款風景印，已收集 ${st.got} 款</div>` : "";
-  openSheet(`<span class="area">${esc(o.area || "")}</span>`, `
+  const back = fromList ? `<button class="back" id="backBtn">← 附近清單</button>` : "";
+  openSheet(`${back}<span class="area">${esc(o.area || "")}</span>`, `
     <h2 class="jp">${esc(o.name)}</h2>
     <p class="addr">〒${esc(o.zip || "")} ${esc(o.address)}</p>
     ${o.approx ? `<div class="warn">📍 地圖位置為大約位置，請以地址為準</div>` : ""}
@@ -397,7 +431,7 @@ $("#sheetBody").addEventListener("click", (e) => {
     if (collected[id]) { delete collected[id]; toast("已取消收集"); } else { collected[id] = today; toast("已收集 ✓"); }
     save(); refresh(); return;
   }
-  const li = e.target.closest("[data-office]"); if (li) openOffice(+li.dataset.office);
+  const li = e.target.closest("[data-office]"); if (li) openOffice(+li.dataset.office, true);
 });
 $("#sheetBody").addEventListener("change", (e) => {
   const t = e.target.closest("[data-date]"); if (t && t.value) { collected[t.dataset.date] = t.value; save(); toast("已更新日期"); }
@@ -410,18 +444,24 @@ function dist(a, b) {
   return 2 * R * Math.asin(Math.sqrt(h));
 }
 const fmtDist = (m) => m < 1000 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toFixed(m < 10000 ? 1 : 0)} km`;
-function showList() {
-  openId = "list";
-  const from = me || map.getCenter().toArray();
+function showList(keepOrigin = false) {
+  openId = "list"; fromList = false; selectOffice(null);
+  if (!keepOrigin || !listFrom) listFrom = me || map.getCenter().toArray();
+  const from = me || listFrom;
   const items = offices.filter(visible).map((o) => ({ o, m: dist(from, [o.lng, o.lat]) })).sort((a, b) => a.m - b.m).slice(0, 40);
   openSheet("附近清單", `
     <p class="list-note">${me ? "依離你的距離排序" : "依離地圖中心的距離排序（按 📍 可改用你的位置）"}・最多顯示 40 間</p>
-    <ul class="list">${items.map(({ o, m }) => { const st = status(o); return `<li><button data-office="${o.id}">
+    <ul class="list">${items.map(({ o, m }) => { const st = status(o); return `<li${o.id === lastViewed ? ' class="current"' : ""}><button data-office="${o.id}">
       <span class="dot ${st.done ? "green" : isSoon(o) ? "amber" : "red"}"></span>
       <span class="name"><b>${esc(o.name)}</b><small>${esc(o.area || "")}${st.total > 1 ? `・${st.got}/${st.total} 款` : ""}</small></span>
       <span class="dist">${fmtDist(m)}</span></button></li>`; }).join("") || "<li class='list-note'>沒有符合條件的郵局</li>"}</ul>`);
 }
-$("#listBtn").onclick = showList;
+$("#listBtn").onclick = () => { lastViewed = null; showList(); };
+$("#sheetTitle").addEventListener("click", (e) => {
+  if (!e.target.closest("#backBtn")) return;
+  showList(true);
+  $("#sheetBody").querySelector(".list li.current")?.scrollIntoView({ block: "center" });
+});
 
 // ---------- Filters ----------
 document.querySelectorAll("[data-filter]").forEach((b) => b.onclick = () => {
