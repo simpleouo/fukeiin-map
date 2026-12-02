@@ -43,11 +43,11 @@ for r in detail.values():
     if desc and "備考" in desc and not note:
         desc, note = [x.strip() for x in desc.split("備考", 1)]
     upcoming = ymd(r.get("posting")); ending = ymd(r.get("obsolete"))
-    # 圖案說明和備考是官網寫的文章，不轉載；只記下官網有沒有備考，網頁上提示去官網看
+    # 只放事實資料和連結：圖案說明、備考是官網寫的文章，圖案作者是個人姓名，縮圖是官網的圖，都不放。
+    # 只記下官網有沒有備考，網頁上提示去官網看
     d = {"id": r["id"], "start": ymd(r.get("start")) or ymd(r.get("date")),
-         "designer": designer or None, "hasNote": bool(note), "endsOn": ending, "startsOn": upcoming,
-         "url": f"{BASE}/enjoy/culture/stamp/fuke/detail.php?id={r['id']}",
-         "thumb": BASE + r["thumb"].replace("/./", "/") if r.get("thumb") else None}
+         "hasNote": bool(note), "endsOn": ending, "startsOn": upcoming,
+         "url": f"{BASE}/enjoy/culture/stamp/fuke/detail.php?id={r['id']}"}
     key = (r["name"], addr)
     o = offices.setdefault(key, {"name": r["name"], "zip": zipc, "address": addr, "designs": []})
     o["designs"].append(d)

@@ -259,7 +259,7 @@ function refresh() {
 const map = new maplibregl.Map({
   container: "map",
   style: "https://tiles.openfreemap.org/styles/liberty",
-  center: [139.75, 35.69], zoom: 11, minZoom: 4, maxZoom: 18, attributionControl: { compact: true },
+  center: [139.75, 35.69], zoom: 11, minZoom: 4, maxZoom: 18, attributionControl: { compact: true, customAttribution: "個人製作，非日本郵便官方網站" },
 });
 const geo = new maplibregl.GeolocateControl({ positionOptions: { enableHighAccuracy: true }, trackUserLocation: true, showAccuracyCircle: true });
 map.addControl(geo, "bottom-left");
@@ -400,7 +400,7 @@ function showOffice(id) {
     return `<div class="design">
       <div class="design-head">
         <div class="postmark ${got ? "done" : ""}" aria-hidden="true">${got ? "已收集" : "風景印"}<br>${esc((d.start || "").slice(0, 4))}</div>
-        <div class="design-meta">使用開始：${fmtDate(d.start)}${d.designer ? `<br>圖案作者：${esc(d.designer)}` : ""}</div>
+        <div class="design-meta">使用開始：${fmtDate(d.start)}</div>
       </div>
       ${warn ? `<div class="warn">${warn}</div>` : ""}
       ${d.hasNote ? `<p class="note-hint">ℹ️ 官網上有這款的備註（例如廢止公告、郵寄押印方式），請到官網查看</p>` : ""}
@@ -487,7 +487,8 @@ $("#settingsBtn").onclick = () => {
     <p>已收集 <b>${n}</b> 款風景印。紀錄存在這支手機的瀏覽器裡，換手機或在電腦上看之前，請先匯出備份檔，再到另一台裝置匯入。</p>
     <button class="btn" id="exportBtn">⬇︎ 匯出備份</button>
     <button class="btn" id="importBtn">⬆︎ 匯入備份</button>
-    <p class="hint">資料來源：日本郵便「風景印」頁面，更新於 ${esc(DATA.updated)}。風景印會新增或廢止，實際狀況以官網為準。<br>
+    <p class="hint">本網站為個人製作，與日本郵便株式會社無關，也不是官方網站。<br>
+      資料來源：日本郵便「風景印」頁面，更新於 ${esc(DATA.updated)}。風景印會新增或廢止，實際狀況以官網為準。<br>
       <a href="https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/" target="_blank" rel="noopener">日本郵便 風景印官網 ↗</a></p>
   </div>`);
   $("#exportBtn").onclick = () => {
