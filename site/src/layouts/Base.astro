@@ -4,7 +4,7 @@
 // Design: 奶茶和紙 × 北歐 (templates home.html / region.html / area.html in the repo root).
 import "../styles/site.css";
 import { ALL_LANGS, LANGS, LANG_LABEL, HREFLANG, t, type Lang } from "../i18n";
-import { mapLink, paths } from "../data/regions";
+import { mapLink, paths, withBase } from "../data/regions";
 
 interface Crumb { name: string; href: string }
 interface Props {
@@ -17,7 +17,7 @@ const tt = t(lang);
 const site = Astro.site!;
 const abs = (p: string) => new URL(p, site).href;
 const canonical = abs(Astro.props.canonical ?? Astro.url.pathname);
-const langPath = (l: string) => `/${l}/${rest}`;
+const langPath = (l: string) => withBase(`/${l}/${rest}`);
 const home = paths.home(lang);
 const breadcrumbLd = crumbs.length ? [{
   "@context": "https://schema.org", "@type": "BreadcrumbList",
@@ -43,8 +43,8 @@ const ld = [...breadcrumbLd, ...jsonld];
   <meta property="og:title" content={title}>
   <meta property="og:description" content={description}>
   <meta property="og:url" content={canonical}>
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="sitemap" href="/sitemap-index.xml">
+  <link rel="icon" href={withBase("/favicon.svg")} type="image/svg+xml">
+  <link rel="sitemap" href={withBase("/sitemap-index.xml")}>
   <script is:inline>document.documentElement.classList.add("js")</script>
   {ld.length > 0 && <script type="application/ld+json" set:html={JSON.stringify(ld.length === 1 ? ld[0] : ld)} />}
 </head>

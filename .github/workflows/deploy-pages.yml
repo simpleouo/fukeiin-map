@@ -1,0 +1,72 @@
+name: 部署網站
+
+# Builds the new site (site/, Astro) and publishes it to GitHub Pages: https://simpleouo.github.io/fukeiin-map/
+# The old one-page map (index.html in the repo root) is published at /fukeiin-map/old/.
+# Needs Settings → Pages → Source set to "GitHub Actions" (one-time setting).
+on:
+  # 1) Any push to main (code or data changes)
+  push:
+    branches: [main]
+  # 2) After the data update finishes: its push uses GITHUB_TOKEN, which does not start other workflows by itself
+  workflow_run:
+    workflows: ["更新風景印資料"]
+    types: [completed]
+  # 3) The Run workflow button in the Actions tab
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+
+      - name: 安裝
+        working-directory: site
+        run: npm ci
+
+      - name: 建置新網站
+        working-directory: site
+        env:
+          SITE_URL: https://simpleouo.github.io
+          BASE_PATH: /fukeiin-map
+        run: npm run build
+
+      - name: 舊版地圖放在 /old/
+        run: |
+          mkdir -p site/dist/old/data
+          cp index.html site/dist/old/
+          cp -r vendor site/dist/old/
+          cp data/tokyo.json site/dist/old/data/
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

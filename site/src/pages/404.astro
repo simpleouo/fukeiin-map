@@ -1,12 +1,13 @@
 ---
 import Base from "../layouts/Base.astro";
 import { t } from "../i18n";
+import { paths } from "../data/regions";
 const tt = t("zh");
 ---
 <Base lang="zh" rest="" title={`${tt("notFoundTitle")}｜${tt("site")}`} description={tt("notFoundLead")} noindex>
   <div class="page-head" style="padding:48px 0 24px">
     <h1>{tt("notFoundTitle")}</h1>
     <p>{tt("notFoundLead")}</p>
-    <div class="btns" style="margin-top:22px"><a class="btn primary" href="/zh/">{tt("home")}</a></div>
+    <div class="btns" style="margin-top:22px"><a class="btn primary" href={paths.home("zh")}>{tt("home")}</a></div>
   </div>
 </Base>

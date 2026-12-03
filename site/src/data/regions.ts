@@ -74,13 +74,17 @@ export const startYear = (o: Office) => currentDesigns(o).map((x) => x.start).fi
 /** Offices as "designId,designId;designId;…" for [data-offices] (collected.ts counts an office as done when all its designs are). */
 export const officeIds = (offices: Office[]) => offices.map((o) => currentDesigns(o).map((x) => x.id).join(",")).join(";");
 
-/** Page paths */
+/** "/zh/" → "/fukeiin-map/zh/" when the site is built into a sub-folder (BASE_PATH, see astro.config.mjs). */
+const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
+export const withBase = (p: string) => BASE + p;
+
+/** Page paths (with the base folder) */
 export const paths = {
-  home: (lang: string) => `/${lang}/`,
-  country: (lang: string, c: string) => `/${lang}/${c}/`,
-  region: (lang: string, r: Region) => `/${lang}/${r.country}/${r.slug}/`,
-  area: (lang: string, r: Region, a: Area) => `/${lang}/${r.country}/${r.slug}/${a.name.slug}/`,
-  guide: (lang: string, slug: string) => `/${lang}/guide/${slug}/`,
+  home: (lang: string) => withBase(`/${lang}/`),
+  country: (lang: string, c: string) => withBase(`/${lang}/${c}/`),
+  region: (lang: string, r: Region) => withBase(`/${lang}/${r.country}/${r.slug}/`),
+  area: (lang: string, r: Region, a: Area) => withBase(`/${lang}/${r.country}/${r.slug}/${a.name.slug}/`),
+  guide: (lang: string, slug: string) => withBase(`/${lang}/guide/${slug}/`),
 };
 /** Map links. The map page reads these query parameters. */
 export function mapLink(opts: { lang: string; office?: Office; area?: Area; from?: string; back?: string }) {
@@ -91,5 +95,5 @@ export function mapLink(opts: { lang: string; office?: Office; area?: Area; from
   if (opts.back) q.set("back", opts.back);
   if (opts.lang !== "zh") q.set("lang", opts.lang);
   const s = q.toString();
-  return `/map/${s ? "?" + s : ""}`;
+  return withBase(`/map/${s ? "?" + s : ""}`);
 }

@@ -195,7 +195,7 @@ a.stamp { text-decoration: none; }
 <div class="top">
   <div class="searchrow">
     <label class="search">
-      <a class="stamp" href="/zh/" aria-label="回到首頁">〒</a>
+      <a class="stamp" href="../zh/" aria-label="回到首頁">〒</a>
       <input id="q" type="search" placeholder="搜尋郵局名、地名（例：浅草、上野）" autocomplete="off">
     </label>
     <button class="iconbtn" id="settingsBtn" aria-label="設定與備份">
@@ -629,7 +629,7 @@ $("#importFile").onchange = async (e) => {
 };
 
 // ---------- Boot ----------
-fetch("/data/tokyo.json").then((r) => r.json()).then((d) => {
+fetch("../data/tokyo.json").then((r) => r.json()).then((d) => {
   DATA = d; offices = d.offices; offices.forEach((o) => byId.set(o.id, o));
   const areas = [...new Set(offices.map((o) => o.area).filter(Boolean))].sort((a, b) => a.localeCompare(b, "ja"));
   $("#area").insertAdjacentHTML("beforeend", areas.map((a) => `<option>${esc(a)}</option>`).join(""));
