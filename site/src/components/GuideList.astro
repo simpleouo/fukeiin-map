@@ -1,17 +1,18 @@
 ---
+// Links to guide articles (published ones; drafts only while developing).
 import { getCollection } from "astro:content";
 import { paths } from "../data/regions";
-import type { Lang } from "../i18n";
-interface Props { lang: Lang; title: string; country?: string }
-const { lang, title, country } = Astro.props;
+import { t, type Lang } from "../i18n";
+interface Props { lang: Lang; country?: string }
+const { lang, country } = Astro.props;
 const guides = (await getCollection("guide", (g) => g.id.startsWith(`${lang}/`) && (import.meta.env.DEV || !g.data.draft) && g.data.country === country))
   .sort((a, b) => a.data.order - b.data.order);
 ---
 {guides.length > 0 && (
-  <>
-    <h2>{title}</h2>
-    <ul class="rows">
-      {guides.map((g) => <li><a href={paths.guide(lang, g.id.slice(lang.length + 1))}><span class="grow">{g.data.title}</span><span class="go">›</span></a></li>)}
-    </ul>
-  </>
+  <div class="more">
+    <span>{t(lang)("moreArticles")}</span>
+    <div class="chipline" style="margin-top:10px">
+      {guides.map((g) => <a href={paths.guide(lang, g.id.slice(lang.length + 1))}>{g.data.title}</a>)}
+    </div>
+  </div>
 )}

@@ -71,6 +71,9 @@ export function nearbyAreas(r: Region, a: Area, n = 4) {
 /** Earliest start year among an office's current designs. */
 export const startYear = (o: Office) => currentDesigns(o).map((x) => x.start).filter(Boolean).sort()[0]?.slice(0, 4) ?? "";
 
+/** Offices as "designId,designId;designId;…" for [data-offices] (collected.ts counts an office as done when all its designs are). */
+export const officeIds = (offices: Office[]) => offices.map((o) => currentDesigns(o).map((x) => x.id).join(",")).join(";");
+
 /** Page paths */
 export const paths = {
   home: (lang: string) => `/${lang}/`,

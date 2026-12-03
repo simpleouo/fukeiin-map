@@ -1,0 +1,5 @@
+---
+// Small leaf + English label above a heading (decoration from the design templates)
+const { text, light = false } = Astro.props as { text: string; light?: boolean };
+---
+<div class="eyebrow"><svg aria-hidden="true" style={light ? "color:#E7C98A" : undefined}><use href="#leaf"/></svg>{text}</div>

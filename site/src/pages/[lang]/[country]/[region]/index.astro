@@ -1,9 +1,14 @@
 ---
-// Region page (e.g. 東京都): every municipality that has offices, grouped (23 區／多摩地區／島嶼).
+// Region page (e.g. 東京都): every municipality that has offices, grouped (23 區／多摩地區／島嶼). Layout from region.html.
+// The first group shows every area; later groups show the biggest few and a "see all" button
+// (the rest are still in the HTML, only hidden, so search engines see every link).
 import Base from "../../../../layouts/Base.astro";
-import Progress from "../../../../components/Progress.astro";
-import SoonList from "../../../../components/SoonList.astro";
+import TitleCard from "../../../../components/TitleCard.astro";
+import Eyebrow from "../../../../components/Eyebrow.astro";
+import AreaCard from "../../../../components/AreaCard.astro";
+import SoonBox from "../../../../components/SoonBox.astro";
 import AdSlot from "../../../../components/AdSlot.astro";
+import { panorama } from "../../../../lib/art";
 import { LANGS, t, nameIn, type Lang } from "../../../../i18n";
 import { allRegions, names, region, paths, mapLink, soonItems } from "../../../../data/regions";
 
@@ -15,28 +20,34 @@ const n = names(r.country);
 const rname = nameIn(lang, r.name), cname = nameIn(lang, n.country);
 const groups = (n.areas as Record<string, { groups: { slug: string; ja: string; zh: string; en: string }[] }>)[r.slug].groups;
 const top = [...r.areas].sort((a, b) => b.offices.length - a.offices.length).slice(0, 3).map((a) => nameIn(lang, a.name)).join("、");
+const LIMIT = 8;
 ---
 <Base lang={lang} rest={`${r.country}/${r.slug}/`} here={rname}
   title={tt("regionTitle", { region: rname, n: r.offices.length })} description={tt("regionDesc", { region: rname, n: r.offices.length })}
   crumbs={[{ name: tt("home"), href: paths.home(lang) }, { name: cname, href: paths.country(lang, r.country) }]} updated={r.updated}>
-  <h1>{tt("regionH1", { region: rname, n: r.offices.length })}</h1>
-  <p class="lead">{tt("regionLead", { region: rname, n: r.offices.length, areas: r.areas.length, top })}</p>
-  <a class="bigbtn" href={mapLink({ lang })}>🗺 {tt("openMapOf", { name: rname })}</a>
-  <Progress title={tt("progressOf", { name: rname })} ids={r.designIds} unit={tt("designsUnit")} />
-  <SoonList lang={lang} items={soonItems([r])} />
+  <TitleCard lang={lang} art={panorama()} artLabel={rname} eyebrow={r.name.en} title={tt("regionH1", { region: rname })}
+    count={r.offices.length} intro={tt("regionLead", { region: rname, n: r.offices.length, areas: r.areas.length, top })}
+    mapHref={mapLink({ lang })} mapLabel={tt("openMapOf", { name: rname })} offices={r.offices} name={rname} />
+
+  <SoonBox lang={lang} items={soonItems([r])} title={tt("soonTitleOf", { name: rname })} />
 
   {groups.map((g, i) => {
-    const as = r.areas.filter((a) => a.name.group === g.slug);
+    const inGroup = r.areas.filter((a) => a.name.group === g.slug);
+    // First group keeps the official order; the others are sorted by number of offices
+    const as = i === 0 ? inGroup : [...inGroup].sort((p, q) => q.offices.length - p.offices.length);
+    const fold = i > 0 && as.length > LIMIT;
+    const id = `g-${g.slug}`;
     return as.length > 0 && (
       <>
-        <h2>{nameIn(lang, g)}</h2>
-        <div class="grid dense">
-          {as.map((a) => (
-            <a class="tile" href={paths.area(lang, r, a)} data-tile-ids={a.designIds.join(",")}>
-              <b>{nameIn(lang, a.name)}</b><small>{a.offices.length} {tt("officesUnit")}<span data-tile-got></span></small>
-            </a>
-          ))}
-        </div>
+        <section id={g.slug}>
+          <div class="sec-head"><div><Eyebrow text={g.en} /><h2>{nameIn(lang, g)}</h2></div>
+            <span class="count">{tt("countOffices", { n: as.reduce((s, a) => s + a.offices.length, 0) })}</span></div>
+          <div class="grid" id={id}>
+            {as.map((a, j) => <AreaCard lang={lang} name={a.name} href={paths.area(lang, r, a)} offices={a.offices} sm={i > 0} extra={fold && j >= LIMIT} />)}
+          </div>
+          {fold && <div class="more-row"><button class="btn outline small" type="button" aria-expanded="false" data-more={id}
+            data-label={tt("seeAll", { n: as.length })} data-less={tt("collapse")}>{tt("seeAll", { n: as.length })}</button></div>}
+        </section>
         {i === 0 && <AdSlot lang={lang} />}
       </>
     );

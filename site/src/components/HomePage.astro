@@ -1,48 +1,139 @@
 ---
-// Home page body, used by both / and /<lang>/.
+// Home page body, used by both / and /<lang>/. Layout from the design template home.html.
 import Base from "../layouts/Base.astro";
-import Progress from "./Progress.astro";
-import SoonList from "./SoonList.astro";
+import Eyebrow from "./Eyebrow.astro";
+import MapIcon from "./MapIcon.astro";
+import HeroArt from "./HeroArt.astro";
+import SoonBox from "./SoonBox.astro";
 import AdSlot from "./AdSlot.astro";
 import GuideList from "./GuideList.astro";
+import { countryArt } from "../lib/art";
 import { t, nameIn, type Lang } from "../i18n";
-import { allRegions, soonItems, names, paths, mapLink, INDEX } from "../data/regions";
+import { allRegions, soonItems, names, paths, mapLink, currentDesigns, INDEX } from "../data/regions";
 
 interface Props { lang: Lang; canonical?: string }
 const { lang, canonical } = Astro.props;
 const tt = t(lang);
+const fmt = (n: number) => n.toLocaleString("en-US");
 const regions = allRegions();
 const offices = regions.reduce((s, r) => s + r.offices.length, 0);
 const designs = regions.flatMap((r) => r.designIds);
 const countries = Object.keys(INDEX.countries);
-const updated = regions.map((r) => r.updated).sort().at(-1);
-const flags: Record<string, string> = { jp: "🇯🇵", kr: "🇰🇷", tw: "🇹🇼" };
+const updated = regions.map((r) => r.updated).sort().at(-1)!;
+// For the "recently collected" stamps: design id → office name
+const designNames = Object.fromEntries(regions.flatMap((r) => r.offices.flatMap((o) => currentDesigns(o).map((d) => [d.id, o.name]))));
+const ghosts = [{ code: "KR", name: tt("countryKR") }, { code: "TW", name: tt("countryTW") }];
 ---
-<Base lang={lang} rest="" title={tt("homeTitle")} description={tt("homeDesc")} canonical={canonical} updated={updated}
+<Base lang={lang} rest="" title={tt("homeTitle")} description={tt("homeDesc")} canonical={canonical} updated={updated} mainClass="home"
   jsonld={[{ "@context": "https://schema.org", "@type": "WebSite", name: tt("site"), url: new URL(paths.home(lang), Astro.site).href, inLanguage: tt("htmlLang") }]}>
-  <h1>{tt("homeH1")}</h1>
-  <p class="lead">{tt("homeLead", { regions: regions.length, offices, designs: designs.length })}</p>
-  <a class="bigbtn" href={mapLink({ lang })}>🗺 {tt("openMap")}</a>
+  <div class="hero">
+    <div class="hero-text">
+      <Eyebrow text="Fukeiin Map" />
+      <h1 class="display">{tt("homeH1")}<small>{tt("homeTagline")}</small></h1>
+      <p class="lead">{tt("homeLead")}</p>
+      <div class="chips">
+        <span class="chip"><b>{fmt(offices)}</b> {tt("chipOffices")}</span>
+        <span class="chip"><b>{fmt(designs.length)}</b> {tt("chipDesigns")}</span>
+        <span class="chip">{tt("chipUpdated")} <b>{updated}</b></span>
+      </div>
+      <div class="btns">
+        <a class="btn primary" href={mapLink({ lang })}><MapIcon />{tt("openMap")}</a>
+        <a class="btn outline" href="#progress">{tt("seeProgress")}</a>
+      </div>
+    </div>
+    <div class="hero-art" aria-hidden="true"><HeroArt /></div>
+  </div>
 
-  <Progress title={tt("progress")} note={tt("progressNote")} ids={designs} unit={tt("designsUnit")}
-    rows={regions.map((r) => ({ label: `${flags[r.country] ?? ""} ${nameIn(lang, names(r.country).country)}・${nameIn(lang, r.name)}`, ids: r.designIds }))} />
+  <section id="progress" class="fade">
+    <div class="sec-head"><div>
+      <Eyebrow text="My collection" />
+      <h2>{tt("progress")}</h2>
+      <p>{tt("progressLead")}</p>
+    </div></div>
+    <div class="card progress">
+      <div class="ring" role="img" data-ring data-ids={designs.join(",")} data-label={tt("ringLabel")} aria-label={`${tt("ringLabel")} 0%`}>
+        <svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="52" fill="none" stroke-width="9"/><circle class="fg" cx="60" cy="60" r="52" fill="none" stroke-width="9" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg>
+        <div class="num"><b data-pct>0%</b><span>{tt("ringLabel")}</span></div>
+      </div>
+      <div class="prog-info">
+        <h3 data-progress data-ids={designs.join(",")}>{tt("collectedShort")} <b data-got>0</b> {tt("designsUnit")}<span style="color:var(--muted)"> ／ {tt("total")} {fmt(designs.length)} {tt("designsUnit")}</span></h3>
+        <div class="bars">
+          {regions.map((r) => (
+            <div class="bar-row" data-progress data-ids={r.designIds.join(",")}>
+              <span>{nameIn(lang, names(r.country).country)}・{nameIn(lang, r.name)}</span><div class="bar"><i></i></div>
+              <span><span data-got>0</span> / {fmt(r.designIds.length)}</span>
+            </div>
+          ))}
+        </div>
+        <div class="stamps" data-stamps aria-label={tt("recentStamps")}>
+          {[0, 1, 2, 3].map(() => <div class="slot empty"><div class="st" aria-hidden="true">＋</div></div>)}
+        </div>
+        <p class="empty-note" data-stamps-empty>{tt("emptyStamps")}</p>
+      </div>
+    </div>
+    <script type="application/json" id="design-names" set:html={JSON.stringify(designNames)} />
+  </section>
 
-  <h2>{tt("chooseCountry")}</h2>
-  {countries.map((c) => {
-    const rs = regions.filter((r) => r.country === c);
-    return (
-      <a class="card country" href={paths.country(lang, c)} style="margin-bottom:8px">
-        <span class="flag" aria-hidden="true">{flags[c] ?? "🏳️"}</span>
-        <span class="grow"><b>{nameIn(lang, names(c).country)}</b><br>
-          <span class="muted">{rs.map((r) => nameIn(lang, r.name)).join("、")}・{rs.reduce((s, r) => s + r.offices.length, 0)} {tt("officesUnit")}</span></span>
-        <span class="go">›</span>
-      </a>
-    );
-  })}
-  <p class="muted">{tt("otherCountriesSoon")}</p>
+  <section id="country" class="fade">
+    <div class="sec-head"><div>
+      <Eyebrow text="Countries" />
+      <h2>{tt("chooseCountry")}</h2>
+    </div></div>
+    <div class="countries">
+      {countries.map((c) => {
+        const n = names(c), rs = regions.filter((r) => r.country === c);
+        const withData = new Set(rs.map((r) => r.name.group));
+        return (
+          <a class="card country" href={paths.country(lang, c)}>
+            <div class="art" aria-hidden="true" set:html={countryArt(`art-${c}`)} />
+            <div class="body">
+              <div class="row"><span class="code">{c.toUpperCase()}</span><h3>{nameIn(lang, n.country)}<small>{n.country.en.toUpperCase()}</small></h3></div>
+              <p>{tt("countrySub", { regions: rs.length, offices: fmt(rs.reduce((s, r) => s + r.offices.length, 0)) })}</p>
+              <div class="tags">
+                {rs.map((r) => <span class="tag on">{nameIn(lang, r.name)}</span>)}
+                {n.groups.filter((g) => !withData.has(g.slug)).map((g) => <span class="tag">{nameIn(lang, g)}</span>)}
+              </div>
+            </div>
+          </a>
+        );
+      })}
+      {ghosts.map((g) => <div class="card country ghost"><div class="body"><span class="code">{g.code}</span><h3>{g.name}</h3><p>{tt("comingSoon")}</p></div></div>)}
+    </div>
+    <p class="soon-note">{tt("otherCountriesSoon")}</p>
+  </section>
 
-  <SoonList lang={lang} items={soonItems(regions)} showRegion max={5} />
+  <SoonBox lang={lang} items={soonItems(regions)} title={tt("soonTitle")} showRegion keepEmpty />
   <AdSlot lang={lang} />
-  <GuideList lang={lang} title={tt("guides")} />
+
+  <section id="guide" class="fade">
+    <div class="sec-head"><div>
+      <Eyebrow text="Guide" />
+      <h2>{tt("guides")}</h2>
+      <p>{tt("guideSub")}</p>
+    </div></div>
+    <div class="guide">
+      <article class="card step">
+        <svg class="ico" viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M28 50S12 34 12 22a16 16 0 0 1 32 0c0 12-16 28-16 28Z"/><circle cx="28" cy="22" r="6"/></svg>
+        <div class="no">1</div>
+        <h3>{tt("step1Title")}</h3>
+        <p>{tt("step1Text")}</p>
+      </article>
+      <article class="card step">
+        <svg class="ico" viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 12h36a4 4 0 0 1 4 4v18a4 4 0 0 1-4 4H26l-10 9v-9h-6a4 4 0 0 1-4-4V16a4 4 0 0 1 4-4Z"/><path d="M18 22h20M18 29h12"/></svg>
+        <div class="no">2</div>
+        <h3>{tt("step2Title")}</h3>
+        <p>{tt("step2Text")}</p>
+        <span class="say" lang="ja">{tt("step2Say")}</span>
+      </article>
+      <article class="card step">
+        <svg class="ico" viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="28" cy="26" r="17"/><circle cx="28" cy="26" r="11"/><path d="M14 48h28"/><path d="M21 26l5 5 9-10"/></svg>
+        <div class="no">3</div>
+        <h3>{tt("step3Title")}</h3>
+        <p>{tt("step3Text")}</p>
+      </article>
+    </div>
+    <GuideList lang={lang} />
+  </section>
+
   <AdSlot lang={lang} />
 </Base>

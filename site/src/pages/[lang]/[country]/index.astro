@@ -1,10 +1,13 @@
 ---
 // Country page (e.g. Japan): prefectures grouped by area of the country. Only regions with data link to a page.
 import Base from "../../../layouts/Base.astro";
-import Progress from "../../../components/Progress.astro";
-import SoonList from "../../../components/SoonList.astro";
+import TitleCard from "../../../components/TitleCard.astro";
+import Eyebrow from "../../../components/Eyebrow.astro";
+import AreaCard from "../../../components/AreaCard.astro";
+import SoonBox from "../../../components/SoonBox.astro";
 import AdSlot from "../../../components/AdSlot.astro";
 import GuideList from "../../../components/GuideList.astro";
+import { panorama } from "../../../lib/art";
 import { LANGS, t, nameIn, type Lang } from "../../../i18n";
 import { INDEX, names, region, paths, mapLink, soonItems } from "../../../data/regions";
 
@@ -13,30 +16,34 @@ const lang = Astro.params.lang as Lang, country = Astro.params.country!;
 const tt = t(lang);
 const n = names(country);
 const cname = nameIn(lang, n.country);
-const have = Object.keys(INDEX.countries[country].regions);
-const regions = have.map((r) => region(country, r));
+const regions = Object.keys(INDEX.countries[country].regions).map((r) => region(country, r));
+const offices = regions.flatMap((r) => r.offices);
 ---
 <Base lang={lang} rest={`${country}/`} title={tt("countryTitle", { country: cname })} description={tt("countryDesc", { country: cname })}
   here={cname} crumbs={[{ name: tt("home"), href: paths.home(lang) }]} updated={regions.map((r) => r.updated).sort().at(-1)}>
-  <h1>{tt("countryH1", { country: cname })}</h1>
-  <p class="lead">{tt("countryLead")}</p>
-  <a class="bigbtn" href={mapLink({ lang })}>🗺 {tt("openMapOf", { name: cname })}</a>
-  <Progress title={tt("progressOf", { name: cname })} ids={regions.flatMap((r) => r.designIds)} unit={tt("designsUnit")} />
+  <TitleCard lang={lang} art={panorama(3)} artLabel={cname} eyebrow={n.country.en} title={tt("countryH1", { country: cname })}
+    count={offices.length} intro={tt("countryLead")} mapHref={mapLink({ lang })} mapLabel={tt("openMapOf", { name: cname })}
+    offices={offices} name={cname} />
 
-  {n.groups.map((g) => (
-    <>
-      <h2>{nameIn(lang, g)}</h2>
-      <div class="grid">
-        {n.regions.filter((r) => r.group === g.slug).map((r) => {
-          const reg = regions.find((x) => x.slug === r.slug);
-          return reg
-            ? <a class="tile" href={paths.region(lang, reg)} data-tile-ids={reg.designIds.join(",")}><b>{nameIn(lang, r)}</b><small>{reg.offices.length} {tt("officesUnit")}<span data-tile-got></span></small></a>
-            : <div class="tile off"><b>{nameIn(lang, r)}</b><small>{tt("comingSoon")}</small></div>;
-        })}
-      </div>
-    </>
-  ))}
-  <SoonList lang={lang} items={soonItems(regions)} showRegion max={5} />
+  <SoonBox lang={lang} items={soonItems(regions)} title={tt("soonTitleOf", { name: cname })} showRegion />
+
+  {n.groups.map((g) => {
+    const prefs = n.regions.filter((r) => r.group === g.slug);
+    const count = regions.filter((r) => r.name.group === g.slug).reduce((s, r) => s + r.offices.length, 0);
+    return (
+      <section>
+        <div class="sec-head"><div><Eyebrow text={g.en} /><h2>{nameIn(lang, g)}</h2></div>{count > 0 && <span class="count">{tt("countOffices", { n: count })}</span>}</div>
+        <div class="grid">
+          {prefs.map((p) => {
+            const reg = regions.find((x) => x.slug === p.slug);
+            return reg
+              ? <AreaCard lang={lang} name={p} href={paths.region(lang, reg)} offices={reg.offices} />
+              : <div class="card ward sm off"><div class="zh">{nameIn(lang, p)}</div><div class="cnt"><span>{tt("comingSoon")}</span></div></div>;
+          })}
+        </div>
+      </section>
+    );
+  })}
   <AdSlot lang={lang} />
-  <GuideList lang={lang} country={country} title={tt("guidesOf", { name: cname })} />
+  <GuideList lang={lang} country={country} />
 </Base>

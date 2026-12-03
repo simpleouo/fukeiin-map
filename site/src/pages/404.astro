@@ -4,7 +4,9 @@ import { t } from "../i18n";
 const tt = t("zh");
 ---
 <Base lang="zh" rest="" title={`${tt("notFoundTitle")}｜${tt("site")}`} description={tt("notFoundLead")} noindex>
-  <h1>{tt("notFoundTitle")}</h1>
-  <p class="lead">{tt("notFoundLead")}</p>
-  <a class="bigbtn" href="/zh/">{tt("home")}</a>
+  <div class="page-head" style="padding:48px 0 24px">
+    <h1>{tt("notFoundTitle")}</h1>
+    <p>{tt("notFoundLead")}</p>
+    <div class="btns" style="margin-top:22px"><a class="btn primary" href="/zh/">{tt("home")}</a></div>
+  </div>
 </Base>

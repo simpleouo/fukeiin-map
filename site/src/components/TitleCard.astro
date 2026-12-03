@@ -1,0 +1,30 @@
+---
+// Inner-page top: illustrated banner, then a card overlapping it with the title, intro, map button and my progress.
+import Eyebrow from "./Eyebrow.astro";
+import MapIcon from "./MapIcon.astro";
+import { t, type Lang } from "../i18n";
+import { officeIds, type Office } from "../data/regions";
+interface Props {
+  lang: Lang; art: string; artLabel: string; eyebrow: string; title: string; count: number; intro: string;
+  mapHref: string; mapLabel: string; offices: Office[]; name: string; noteLeft?: boolean;
+}
+const { lang, art, artLabel, eyebrow, title, count, intro, mapHref, mapLabel, offices, name, noteLeft = false } = Astro.props;
+const tt = t(lang);
+// {pct} and {left} are filled in on the phone (collected.ts), so keep them in the text
+const keep = { pct: "{pct}", left: "{left}" };
+---
+<div class="banner" role="img" aria-label={artLabel} set:html={art} />
+<div class="card titlecard">
+  <div>
+    <Eyebrow text={eyebrow} />
+    <h1>{title}<small>{tt("countSmall", { n: count })}</small></h1>
+    <p class="intro">{intro}</p>
+    <div class="btns"><a class="btn primary" href={mapHref}><MapIcon />{mapLabel}</a></div>
+  </div>
+  <div class="mini" data-offices={officeIds(offices)}>
+    <div class="big">{tt("collectedShort")} <b data-done>0</b> / {offices.length.toLocaleString("en-US")} {tt("officesUnit")}</div>
+    <div class="bar"><i></i></div>
+    <p data-note data-note-zero={tt("noteZero")} data-note-all={tt("noteAll", { name })}
+      data-note-some={tt("noteSome", keep)} data-note-left={noteLeft ? tt("noteLeft", { name, ...keep }) : undefined}>{tt("progress")}</p>
+  </div>
+</div>

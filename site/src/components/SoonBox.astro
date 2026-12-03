@@ -1,0 +1,35 @@
+---
+// Designs ending soon / new designs (dark box), worked out when the site is built. Each item hides itself on the phone
+// once its date has passed, in case the site has not been rebuilt since; the box goes when all have (collected.ts).
+import Eyebrow from "./Eyebrow.astro";
+import { t, nameIn, type Lang } from "../i18n";
+import { mapLink, paths, type SoonItem } from "../data/regions";
+interface Props { lang: Lang; items: SoonItem[]; title: string; showRegion?: boolean; max?: number; keepEmpty?: boolean }
+const { lang, items, title, showRegion = false, max = 5, keepEmpty = false } = Astro.props;
+const tt = t(lang);
+const md = (d: string) => `${+d.slice(5, 7)}/${+d.slice(8, 10)}`;
+const plus14 = (d: string) => { const x = new Date(d); x.setDate(x.getDate() + 14); return x.toISOString().slice(0, 10); };
+// Ending soon first, then new designs
+const list = [...items].sort((a, b) => (a.kind === b.kind ? a.date.localeCompare(b.date) : a.kind === "end" ? -1 : 1)).slice(0, max);
+---
+{(list.length > 0 || keepEmpty) && (
+  <section class="fade" data-soon>
+    <div class="soon">
+      <Eyebrow text="Changes" light />
+      <h2>{title}</h2>
+      <p class="sub">{tt("soonSub")}</p>
+      <ul>
+        {list.map((s) => (
+          <li data-expires={s.kind === "end" ? s.date : plus14(s.date)}>
+            <a href={mapLink({ lang, office: s.office, from: paths.area(lang, s.region, s.area), back: nameIn(lang, s.area.name) })}>
+              <span class={`badge ${s.kind}`}>{tt(s.kind === "end" ? "badgeEnd" : "badgeNew")}</span>
+              <span class="nm"><b>{s.office.name}</b><small>{showRegion ? `${nameIn(lang, s.region.name)}・` : ""}{nameIn(lang, s.area.name)}</small></span>
+              <span class="when">{tt(s.kind === "end" ? "soonEnd" : "soonNew", { date: md(s.date) })}</span>
+            </a>
+          </li>
+        ))}
+        {keepEmpty && <li class="none" data-soon-none hidden={list.length > 0}>{tt("soonNone")}</li>}
+      </ul>
+    </div>
+  </section>
+)}

@@ -1,21 +1,24 @@
 ---
-// Every content page: <head> (title, description, canonical, hreflang, JSON-LD), header with language switch,
+// Every content page: <head> (title, description, canonical, hreflang, JSON-LD), header with menu and language switch,
 // breadcrumbs, footer with the disclaimer. `rest` is the path after /<lang>/ (used to build other-language URLs).
+// Design: 奶茶和紙 × 北歐 (templates home.html / region.html / area.html in the repo root).
 import "../styles/site.css";
 import { ALL_LANGS, LANGS, LANG_LABEL, HREFLANG, t, type Lang } from "../i18n";
+import { mapLink, paths } from "../data/regions";
 
 interface Crumb { name: string; href: string }
 interface Props {
   lang: Lang; title: string; description: string; rest: string;
-  crumbs?: Crumb[]; here?: string; jsonld?: object[]; noindex?: boolean; canonical?: string; updated?: string;
+  crumbs?: Crumb[]; here?: string; jsonld?: object[]; noindex?: boolean; canonical?: string; updated?: string; mainClass?: string;
 }
-const { lang, title, description, rest, crumbs = [], jsonld = [], noindex = false, updated } = Astro.props;
+const { lang, title, description, rest, crumbs = [], jsonld = [], noindex = false, updated, mainClass = "" } = Astro.props;
 const here = Astro.props.here ?? title.split("｜")[0];
 const tt = t(lang);
 const site = Astro.site!;
 const abs = (p: string) => new URL(p, site).href;
 const canonical = abs(Astro.props.canonical ?? Astro.url.pathname);
 const langPath = (l: string) => `/${l}/${rest}`;
+const home = paths.home(lang);
 const breadcrumbLd = crumbs.length ? [{
   "@context": "https://schema.org", "@type": "BreadcrumbList",
   itemListElement: [...crumbs, { name: here, href: Astro.url.pathname }].map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.name, item: abs(c.href) })),
@@ -26,8 +29,9 @@ const ld = [...breadcrumbLd, ...jsonld];
 <html lang={tt("htmlLang")}>
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#c8102e">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#EFEBDD" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1B221E" media="(prefers-color-scheme: dark)">
   <title>{title}</title>
   <meta name="description" content={description}>
   {noindex && <meta name="robots" content="noindex">}
@@ -41,38 +45,70 @@ const ld = [...breadcrumbLd, ...jsonld];
   <meta property="og:url" content={canonical}>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="sitemap" href="/sitemap-index.xml">
+  <script is:inline>document.documentElement.classList.add("js")</script>
   {ld.length > 0 && <script type="application/ld+json" set:html={JSON.stringify(ld.length === 1 ? ld[0] : ld)} />}
 </head>
 <body>
   <a class="skip" href="#main">{tt("skip")}</a>
-  <header class="site-head">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="leaf" viewBox="0 0 40 40"><path d="M20 3C29 8 33 17 31 30 24 28 15 23 11 14 13 8 18 3 20 3Z" fill="var(--forest)" opacity=".55"/><path d="M20 3 20 33" stroke="var(--forest)" stroke-width=".9" opacity=".7" fill="none"/></symbol>
+      <filter id="rough" x="-5%" y="-5%" width="110%" height="110%">
+        <feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="7" result="n"/>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" result="d"/>
+        <feTurbulence type="fractalNoise" baseFrequency=".35" numOctaves="3" seed="3" result="m"/>
+        <feColorMatrix in="m" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -3.2 2.55" result="mm"/>
+        <feComposite in="d" in2="mm" operator="in"/>
+      </filter>
+    </defs>
+  </svg>
+
+  <header class="top">
     <div class="wrap">
-      <a class="logo" href={`/${lang}/`}><span class="stamp" aria-hidden="true">〒</span>{tt("site")}</a>
-      <nav class="langs" aria-label="Language">
-        {ALL_LANGS.map((l) => (LANGS as readonly string[]).includes(l)
-          ? <a href={langPath(l)} hreflang={HREFLANG[l]} class={l === lang ? "on" : ""} aria-current={l === lang ? "true" : undefined}>{LANG_LABEL[l]}</a>
-          : <span class="off" title={tt("langSoon")}>{LANG_LABEL[l]}</span>)}
+      <a class="brand" href={home}>
+        <svg viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="var(--red)"><circle cx="20" cy="20" r="18" stroke-width="2.4"/><circle cx="20" cy="20" r="13.5" stroke-width="1"/></g><text x="20" y="27" text-anchor="middle" font-size="19" font-weight="700" fill="var(--red)" font-family="var(--serif)">〒</text></svg>
+        {tt("site")}
+      </a>
+      <nav class="nav" aria-label="Menu">
+        <a href={`${home}#progress`}>{tt("navProgress")}</a>
+        <a href={`${home}#country`}>{tt("navCountries")}</a>
+        <a href={`${home}#guide`}>{tt("navGuide")}</a>
+        <a href={mapLink({ lang })}>{tt("navMap")}</a>
+        <div class="lang" aria-label="Language">
+          {ALL_LANGS.map((l) => (LANGS as readonly string[]).includes(l)
+            ? <a href={langPath(l)} hreflang={HREFLANG[l]} aria-current={l === lang ? "true" : undefined}>{LANG_LABEL[l]}</a>
+            : <span aria-disabled="true" title={tt("langSoon")}>{LANG_LABEL[l]}</span>)}
+        </div>
       </nav>
     </div>
   </header>
-  <div class="wrap">
-    <main id="main">
-      {crumbs.length > 0 && (
-        <ol class="crumbs">
-          {crumbs.map((c) => <li><a href={c.href}>{c.name}</a></li>)}
-          <li aria-current="page">{here}</li>
-        </ol>
-      )}
-      <slot />
-    </main>
-    <footer class="site-foot">
-      <p>{tt("disclaimer")}</p>
+
+  <main class:list={["wrap", mainClass]} id="main">
+    {crumbs.length > 0 && (
+      <nav class="crumbs" aria-label="Breadcrumb">
+        {crumbs.map((c) => <><a href={c.href}>{c.name}</a><span aria-hidden="true">›</span></>)}
+        <span aria-current="page">{here}</span>
+      </nav>
+    )}
+    <slot />
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p><b>{tt("disclaimerLead")}</b>{tt("disclaimerRest")}</p>
       {updated && <p>{tt("source", { date: updated })}</p>}
-    </footer>
-  </div>
+      <p>{tt("credits")}</p>
+    </div>
+  </footer>
   <script>
     import { applyCollected } from "../scripts/collected";
     applyCollected();
+    // Sections marked .fade appear as they scroll into view (hidden only when JS runs: see the .js class in <head>)
+    const els = document.querySelectorAll(".fade");
+    if ("IntersectionObserver" in window) {
+      const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .08 });
+      els.forEach((el) => io.observe(el));
+    } else els.forEach((el) => el.classList.add("in"));
   </script>
 </body>
 </html>

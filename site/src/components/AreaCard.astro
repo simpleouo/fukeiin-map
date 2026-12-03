@@ -1,0 +1,15 @@
+---
+// A card for one area (or prefecture): name, Japanese name, number of offices and how many you have collected.
+import { t, nameIn, type Lang } from "../i18n";
+import { officeIds, type Office, type Name } from "../data/regions";
+interface Props { lang: Lang; name: Name; href: string; offices: Office[]; sm?: boolean; extra?: boolean }
+const { lang, name, href, offices, sm = false, extra = false } = Astro.props;
+const tt = t(lang);
+const zh = nameIn(lang, name);
+---
+<a class:list={["card ward", { sm }]} href={href} data-offices={officeIds(offices)} data-extra={extra ? "" : undefined}>
+  <div class="zh">{zh}<svg class="tick" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><path d="M6.2 10.2l2.7 2.7 5-5.6"/></svg></div>
+  {name.ja !== zh && <div class="ja" lang="ja">{name.ja}</div>}
+  <div class="cnt"><span><b>{offices.length}</b> {tt("officesUnit")}</span><span>{tt("collectedShort")} <span data-done>0</span></span></div>
+  <div class="bar"><i></i></div>
+</a>

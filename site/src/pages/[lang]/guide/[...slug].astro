@@ -21,8 +21,10 @@ const { Content } = await render(entry);
 <Base lang={lang} rest={`guide/${Astro.params.slug}/`} title={`${entry.data.title}｜${tt("site")}`} description={entry.data.description}
   here={entry.data.title} crumbs={[{ name: tt("home"), href: paths.home(lang) }]} noindex={entry.data.draft}
   jsonld={[{ "@context": "https://schema.org", "@type": "Article", headline: entry.data.title, description: entry.data.description, inLanguage: tt("htmlLang"), ...(entry.data.updated ? { dateModified: entry.data.updated } : {}) }]}>
-  <h1>{entry.data.title}</h1>
-  {entry.data.draft && <p class="muted">{tt("guideDraft")}</p>}
-  <article class="article"><Content /></article>
+  <div class="page-head">
+    <h1>{entry.data.title}</h1>
+    {entry.data.draft && <p>{tt("guideDraft")}</p>}
+  </div>
+  <article class="card article"><Content /></article>
   <AdSlot lang={lang} />
 </Base>

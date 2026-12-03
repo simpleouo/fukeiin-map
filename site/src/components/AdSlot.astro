@@ -1,7 +1,8 @@
 ---
 // Where an ad will go. Nothing is loaded yet: the dashed box only shows while developing (npm run dev),
-// so the built site has no empty boxes. Hook AdSense in here later.
+// so the built site has no empty boxes. Hook AdSense in here later. `li` puts it inside an office list.
 import { t, type Lang } from "../i18n";
-const { lang } = Astro.props as { lang: Lang };
+const { lang, li = false } = Astro.props as { lang: Lang; li?: boolean };
+const label = t(lang)("ad");
 ---
-{import.meta.env.DEV && <div class="ad" aria-hidden="true">{t(lang)("ad")}</div>}
+{import.meta.env.DEV && (li ? <li class="ad" aria-hidden="true">{label}</li> : <div class="ad" aria-hidden="true">{label}</div>)}

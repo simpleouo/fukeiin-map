@@ -1,0 +1,47 @@
+<!-- Home page illustration: Mt Fuji, Tokyo Tower, Skytree, a post box and a 風景印 (from home.html) -->
+  <svg viewBox="0 0 600 480" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sky1)"/><stop offset="1" style="stop-color:var(--sky2)"/></linearGradient>
+      <pattern id="win" width="11" height="13" patternUnits="userSpaceOnUse"><rect x="3.5" y="4" width="3.4" height="4.6" fill="#F7F4EA" opacity=".34"/></pattern>
+      <path id="ring" d="M545 115m-31 0a31 31 0 1 1 62 0a31 31 0 1 1-62 0"/>
+    </defs>
+    <rect width="600" height="480" fill="url(#sky)"/>
+    <!-- 太陽與鳥 -->
+    <circle cx="395" cy="118" r="92" fill="none" stroke="var(--red)" stroke-width="1.2" opacity=".18"/>
+    <circle cx="395" cy="118" r="62" fill="var(--red)" opacity=".86"/>
+    <g fill="none" stroke="var(--forest)" stroke-width="1.6" stroke-linecap="round" opacity=".6"><path d="M236 84q7-8 14 0q7-8 14 0"/><path d="M270 112q5-6 10 0q5-6 10 0"/><path d="M205 120q4-5 8 0q4-5 8 0"/></g>
+    <!-- 富士山 -->
+    <path d="M-40 345 150 192Q176 160 212 158Q248 160 272 192L480 345Z" fill="var(--fuji)"/>
+    <path d="M150 192Q176 160 212 158Q248 160 272 192L250 203 233 190 216 207 199 192 181 206 166 195Z" fill="var(--snow)"/>
+    <!-- 霞 -->
+    <g fill="var(--snow)" opacity=".62"><rect x="40" y="226" width="150" height="9" rx="4.5"/><rect x="238" y="256" width="130" height="8" rx="4"/><rect x="-10" y="272" width="110" height="8" rx="4"/><rect x="420" y="214" width="150" height="8" rx="4"/></g>
+    <!-- 遠景樓群 -->
+    <g fill="var(--far)" opacity=".85"><rect x="30" y="298" width="36" height="100"/><rect x="80" y="278" width="30" height="120"/><rect x="120" y="312" width="40" height="86"/><rect x="200" y="290" width="34" height="108"/><rect x="236" y="318" width="30" height="80"/><rect x="330" y="302" width="40" height="96"/><rect x="374" y="278" width="30" height="120"/><rect x="420" y="314" width="36" height="84"/><rect x="500" y="288" width="34" height="110"/><rect x="544" y="268" width="40" height="130"/><rect x="584" y="308" width="30" height="90"/></g>
+    <!-- 晴空塔 -->
+    <g fill="var(--skytree)"><path d="M457 398 465 262 467 196 469 126 470 74 471 126 473 196 475 262 483 398Z"/><ellipse cx="470" cy="206" rx="10" ry="4.5"/><ellipse cx="470" cy="166" rx="6.5" ry="3.2"/><rect x="469.2" y="40" width="1.6" height="36"/></g>
+    <!-- 東京鐵塔 -->
+    <g stroke="var(--tower)" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M266 398 294 238 300 152 306 238 334 398" stroke-width="4"/><path d="M285 300H315M277 345H323M285 300 323 345M315 300 277 345" stroke-width="2"/><path d="M300 152V118" stroke-width="2.2"/></g>
+    <g fill="var(--tower)"><rect x="288" y="236" width="24" height="8" rx="1.5"/><rect x="294" y="202" width="12" height="5" rx="1.5"/></g>
+    <!-- 近景樓群 -->
+    <g fill="var(--bld)"><rect x="14" y="320" width="40" height="80"/><rect x="58" y="286" width="30" height="114"/><rect x="92" y="334" width="44" height="66"/><rect x="140" y="302" width="26" height="98"/><rect x="172" y="342" width="38" height="58"/><rect x="350" y="328" width="34" height="72"/><rect x="390" y="294" width="44" height="106"/><rect x="438" y="340" width="20" height="60"/><rect x="494" y="306" width="38" height="94"/><rect x="536" y="276" width="30" height="124"/><rect x="570" y="332" width="40" height="68"/></g>
+    <g fill="url(#win)"><rect x="14" y="320" width="40" height="80"/><rect x="58" y="286" width="30" height="114"/><rect x="92" y="334" width="44" height="66"/><rect x="140" y="302" width="26" height="98"/><rect x="172" y="342" width="38" height="58"/><rect x="350" y="328" width="34" height="72"/><rect x="390" y="294" width="44" height="106"/><rect x="494" y="306" width="38" height="94"/><rect x="536" y="276" width="30" height="124"/><rect x="570" y="332" width="40" height="68"/></g>
+    <!-- 丘陵 -->
+    <path d="M0 410Q130 378 262 406T600 398V480H0Z" fill="var(--hill1)"/>
+    <path d="M0 454Q160 424 330 450T600 438V480H0Z" fill="var(--forest)"/>
+    <!-- 圓形郵筒 -->
+    <g>
+      <path d="M92 448V398Q92 374 118 374Q144 374 144 398V448Z" fill="var(--red)"/>
+      <rect x="102" y="396" width="32" height="5" rx="2.5" fill="#2A1512" opacity=".75"/>
+      <text x="118" y="430" text-anchor="middle" font-size="20" font-weight="700" fill="#F7F4EA" font-family="var(--serif)">〒</text>
+      <rect x="88" y="446" width="60" height="7" rx="3" fill="var(--forest)"/>
+    </g>
+    <!-- 風景印 -->
+    <g transform="rotate(-9 545 115)" filter="url(#rough)" fill="var(--red)" stroke="var(--red)">
+      <circle cx="545" cy="115" r="42" fill="none" stroke-width="3"/><circle cx="545" cy="115" r="26" fill="none" stroke-width="1.1"/>
+      <text stroke="none" font-size="9" font-weight="700" font-family="var(--serif)" letter-spacing="1.5"><textPath href="#ring" startOffset="2%">風景印地圖・FUKEIIN・</textPath></text>
+      <text stroke="none" x="545" y="123" text-anchor="middle" font-size="24" font-weight="700" font-family="var(--serif)">〒</text>
+    </g>
+    <!-- 枝葉 -->
+    <path d="M-10 44Q50 34 112 70" fill="none" stroke="var(--forest)" stroke-width="2" opacity=".7" stroke-linecap="round"/>
+    <g><use href="#leaf" x="18" y="14" width="30" height="30" transform="rotate(-70 33 29)"/><use href="#leaf" x="46" y="44" width="30" height="30" transform="rotate(35 61 59)"/><use href="#leaf" x="60" y="18" width="26" height="26" transform="rotate(-25 73 31)"/><use href="#leaf" x="92" y="58" width="28" height="28" transform="rotate(60 106 72)"/><use href="#leaf" x="88" y="30" width="24" height="24" transform="rotate(-50 100 42)"/></g>
+  </svg>
