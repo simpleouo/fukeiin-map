@@ -13,7 +13,7 @@
 
 ## 結構
 
-- `index.html`：舊版一頁式地圖，部署時放在 `/fukeiin-map/old/`（MapLibre 放在 `vendor/`，地圖圖資來自 OpenFreeMap）
+- `index.html`：舊版一頁式地圖，只留在專案裡當參考，**不再發布**（MapLibre 放在 `vendor/`，新網站也從這裡複製）
 - `site/`：目前上線的網站（Astro）。`.github/workflows/deploy-pages.yml` 在 push 到 main 或資料更新後建置並發布到 GitHub Pages（網站在 `/fukeiin-map/` 子資料夾，站內連結都要經過 `site/src/data/regions.ts` 的 `paths`／`mapLink`／`withBase`）。內容頁在 `site/src/pages/`，地圖在 `site/public/map/index.html`（奶茶色版 `index_sty1.html` 加上網址參數、顏色調淡；**修改地圖功能時兩份都要改**）。內容頁設計來自 `home.html`、`region.html`、`area.html` 樣板，樣式在 `site/src/styles/site.css`。規劃見 `docs/頁面規劃.md`
 - `data/index.json`：有資料的國家和地區清單，由 `scripts/build_index.py` 產生
 - `data/tokyo.json`：郵局與風景印資料，由 `scripts/build_data.py` 產生，不要手動編輯

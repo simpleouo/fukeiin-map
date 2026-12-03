@@ -1,7 +1,7 @@
 name: 部署網站
 
 # Builds the new site (site/, Astro) and publishes it to GitHub Pages: https://simpleouo.github.io/fukeiin-map/
-# The old one-page map (index.html in the repo root) is published at /fukeiin-map/old/.
+# The old one-page map (index.html in the repo root) is kept in the repo but not published.
 # Needs Settings → Pages → Source set to "GitHub Actions" (one-time setting).
 on:
   # 1) Any push to main (code or data changes)
@@ -49,13 +49,6 @@ jobs:
           SITE_URL: https://simpleouo.github.io
           BASE_PATH: /fukeiin-map
         run: npm run build
-
-      - name: 舊版地圖放在 /old/
-        run: |
-          mkdir -p site/dist/old/data
-          cp index.html site/dist/old/
-          cp -r vendor site/dist/old/
-          cp data/tokyo.json site/dist/old/data/
 
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -42,7 +42,7 @@ python3 scripts/build_data.py raw/tokyo_detail.json data/tokyo.json
 
 ## 網站
 
-網址：<https://simpleouo.github.io/fukeiin-map/>（舊版一頁式地圖在 <https://simpleouo.github.io/fukeiin-map/old/>）
+網址：<https://simpleouo.github.io/fukeiin-map/>（根目錄的舊版一頁式地圖 `index.html` 只留在專案裡，不再發布）
 
 `site/` 是用 [Astro](https://astro.build/) 做的網站：首頁 → 國家 → 地區 → 區市町村列表 → 地圖。push 到 main、或資料更新完成後，GitHub Actions 的「部署網站」會自動建置並發布到 GitHub Pages（Settings → Pages → Source 要選 **GitHub Actions**）。之後可能改放 Cloudflare Workers。
 
