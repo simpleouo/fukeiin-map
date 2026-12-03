@@ -1,6 +1,6 @@
 ---
 name: design-scandinavian
-ating-description: Use when generating a single-file HTML page for the 「島嶼共鳴 2026」music festival in Scandinavian / Nordic Minimalism style. Triggers on Scandinavian、北歐、Nordic、Hygge、Finn Juhl、Aalto、Kinfolk、自然木質、極簡溫暖、淺色木紋.
+description: Use when generating a single-file HTML page for the 「島嶼共鳴 2026」music festival in Scandinavian / Nordic Minimalism style. Triggers on Scandinavian、北歐、Nordic、Hygge、Finn Juhl、Aalto、Kinfolk、自然木質、極簡溫暖、淺色木紋.
 user-invocable: true
 ---
 
