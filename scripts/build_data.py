@@ -51,6 +51,18 @@ for r in detail.values():
     key = (r["name"], addr)
     o = offices.setdefault(key, {"name": r["name"], "zip": zipc, "address": addr, "designs": []})
     o["designs"].append(d)
+# 東京都的 62 個區市町村。用正規表示式從地址切會出錯（「東村山市」變成「東村」），所以改成跟正式名單比對
+AREAS = ("千代田区 中央区 港区 新宿区 文京区 台東区 墨田区 江東区 品川区 目黒区 大田区 世田谷区 渋谷区 中野区 杉並区 "
+         "豊島区 北区 荒川区 板橋区 練馬区 足立区 葛飾区 江戸川区 "
+         "八王子市 立川市 武蔵野市 三鷹市 青梅市 府中市 昭島市 調布市 町田市 小金井市 小平市 日野市 東村山市 国分寺市 "
+         "国立市 福生市 狛江市 東大和市 清瀬市 東久留米市 武蔵村山市 多摩市 稲城市 羽村市 あきる野市 西東京市 "
+         "瑞穂町 日の出町 檜原村 奥多摩町 "
+         "大島町 利島村 新島村 神津島村 三宅村 御蔵島村 八丈町 青ヶ島村 小笠原村").split()
+def area_of(addr):
+    # 有些地址前面多了郡名或島名，例如「西多摩郡」「三宅島」「八丈島」，先去掉
+    rest = re.sub(r"^東京都(西多摩郡|[^\d]{1,3}島(?=三宅村|八丈町))?", "", addr).replace("ケ", "ヶ")
+    hits = [a for a in AREAS if rest.startswith(a)]
+    return max(hits, key=len) if hits else None
 res, fails = [], []
 for n, o in enumerate(offices.values()):
     g = geocode(o["address"])
@@ -59,11 +71,13 @@ for n, o in enumerate(offices.values()):
     if not g: fails.append(o["address"]); continue
     o["lng"], o["lat"] = round(g[0], 6), round(g[1], 6)
     o["approx"] = not re.search(r"番|号|地$", g[2])
-    m = re.match(r"東京都(.+?[区市町村])", o["address"]); o["area"] = m and m[1]
+    o["area"] = area_of(o["address"])
     o["id"] = min(d["id"] for d in o["designs"])
     o["designs"].sort(key=lambda d: d["start"] or "")
     res.append(o)
 json.dump(cache, open(cache_f, "w"), ensure_ascii=False)
+noarea = [o["address"] for o in res if not o["area"]]
+if noarea: print("area not found", len(noarea), noarea)
 res.sort(key=lambda o: (o["area"] or "", o["name"]))
 json.dump({"source": "日本郵便 風景印 (www.post.japanpost.jp/enjoy/culture/stamp/fuke/)",
            "updated": date.today().isoformat(), "pref": "東京都", "offices": res},
