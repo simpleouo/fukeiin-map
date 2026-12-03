@@ -1,0 +1,44 @@
+---
+// Region page (e.g. 東京都): every municipality that has offices, grouped (23 區／多摩地區／島嶼).
+import Base from "../../../../layouts/Base.astro";
+import Progress from "../../../../components/Progress.astro";
+import SoonList from "../../../../components/SoonList.astro";
+import AdSlot from "../../../../components/AdSlot.astro";
+import { LANGS, t, nameIn, type Lang } from "../../../../i18n";
+import { allRegions, names, region, paths, mapLink, soonItems } from "../../../../data/regions";
+
+export const getStaticPaths = () => LANGS.flatMap((lang) => allRegions().map((r) => ({ params: { lang, country: r.country, region: r.slug } })));
+const lang = Astro.params.lang as Lang;
+const r = region(Astro.params.country!, Astro.params.region!);
+const tt = t(lang);
+const n = names(r.country);
+const rname = nameIn(lang, r.name), cname = nameIn(lang, n.country);
+const groups = (n.areas as Record<string, { groups: { slug: string; ja: string; zh: string; en: string }[] }>)[r.slug].groups;
+const top = [...r.areas].sort((a, b) => b.offices.length - a.offices.length).slice(0, 3).map((a) => nameIn(lang, a.name)).join("、");
+---
+<Base lang={lang} rest={`${r.country}/${r.slug}/`} here={rname}
+  title={tt("regionTitle", { region: rname, n: r.offices.length })} description={tt("regionDesc", { region: rname, n: r.offices.length })}
+  crumbs={[{ name: tt("home"), href: paths.home(lang) }, { name: cname, href: paths.country(lang, r.country) }]} updated={r.updated}>
+  <h1>{tt("regionH1", { region: rname, n: r.offices.length })}</h1>
+  <p class="lead">{tt("regionLead", { region: rname, n: r.offices.length, areas: r.areas.length, top })}</p>
+  <a class="bigbtn" href={mapLink({ lang })}>🗺 {tt("openMapOf", { name: rname })}</a>
+  <Progress title={tt("progressOf", { name: rname })} ids={r.designIds} unit={tt("designsUnit")} />
+  <SoonList lang={lang} items={soonItems([r])} />
+
+  {groups.map((g, i) => {
+    const as = r.areas.filter((a) => a.name.group === g.slug);
+    return as.length > 0 && (
+      <>
+        <h2>{nameIn(lang, g)}</h2>
+        <div class="grid dense">
+          {as.map((a) => (
+            <a class="tile" href={paths.area(lang, r, a)} data-tile-ids={a.designIds.join(",")}>
+              <b>{nameIn(lang, a.name)}</b><small>{a.offices.length} {tt("officesUnit")}<span data-tile-got></span></small>
+            </a>
+          ))}
+        </div>
+        {i === 0 && <AdSlot lang={lang} />}
+      </>
+    );
+  })}
+</Base>

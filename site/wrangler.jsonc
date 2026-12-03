@@ -1,0 +1,11 @@
+// Cloudflare Workers (static assets only, no server code yet). Not deployed yet.
+// Deploy later with: SITE_URL=https://<domain> npm run build && npx wrangler deploy
+{
+  "name": "fukeiin-map",
+  "compatibility_date": "2026-11-15",
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}

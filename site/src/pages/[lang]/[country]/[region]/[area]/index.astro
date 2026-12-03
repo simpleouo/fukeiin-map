@@ -1,0 +1,83 @@
+---
+// Area page (e.g. 台東區): the list of offices. Tapping one opens the map on that office,
+// with a link back to this page.
+import Base from "../../../../../layouts/Base.astro";
+import Progress from "../../../../../components/Progress.astro";
+import AdSlot from "../../../../../components/AdSlot.astro";
+import { LANGS, t, nameIn, type Lang } from "../../../../../i18n";
+import { allRegions, names, paths, mapLink, nearbyAreas, startYear, currentDesigns, soonItems, region } from "../../../../../data/regions";
+
+export const getStaticPaths = () => LANGS.flatMap((lang) => allRegions().flatMap((r) =>
+  r.areas.map((a) => ({ params: { lang, country: r.country, region: r.slug, area: a.name.slug } }))));
+const lang = Astro.params.lang as Lang;
+const r = region(Astro.params.country!, Astro.params.region!);
+const a = r.areas.find((x) => x.name.slug === Astro.params.area)!;
+const tt = t(lang);
+const n = names(r.country);
+const aname = nameIn(lang, a.name), rname = nameIn(lang, r.name), cname = nameIn(lang, n.country);
+const here = paths.area(lang, r, a);
+const soon = soonItems([r]).filter((s) => s.area === a);
+const md = (d: string) => `${+d.slice(5, 7)}/${+d.slice(8, 10)}`;
+const plus14 = (d: string) => { const x = new Date(d); x.setDate(x.getDate() + 14); return x.toISOString().slice(0, 10); };
+const byYear = a.offices.filter((o) => startYear(o)).sort((p, q) => startYear(p).localeCompare(startYear(q)));
+const lead = [tt("areaLeadOne", { area: aname, n: a.offices.length, designs: a.designIds.length }),
+  byYear.length > 1 ? tt("areaLeadOldest", { name: byYear[0].name, year: startYear(byYear[0]) }) : "",
+  byYear.length > 2 ? tt("areaLeadNewest", { name: byYear.at(-1)!.name, year: startYear(byYear.at(-1)!) }) : ""].join("");
+const ld = {
+  "@context": "https://schema.org", "@type": "ItemList", name: tt("areaH1", { area: aname, n: a.offices.length }),
+  itemListElement: a.offices.map((o, i) => ({
+    "@type": "ListItem", position: i + 1,
+    item: { "@type": "PostOffice", name: o.name,
+      address: { "@type": "PostalAddress", postalCode: o.zip ?? undefined, addressRegion: r.name.ja, addressLocality: a.name.ja,
+        streetAddress: o.address.replace(r.name.ja, "").replace(a.name.ja, ""), addressCountry: r.country.toUpperCase() },
+      geo: { "@type": "GeoCoordinates", latitude: o.lat, longitude: o.lng } },
+  })),
+};
+---
+<Base lang={lang} rest={`${r.country}/${r.slug}/${a.name.slug}/`} here={aname}
+  title={tt("areaTitle", { area: aname, region: rname, n: a.offices.length })}
+  description={tt("areaDesc", { region: rname, area: aname, n: a.offices.length })}
+  crumbs={[{ name: tt("home"), href: paths.home(lang) }, { name: cname, href: paths.country(lang, r.country) }, { name: rname, href: paths.region(lang, r) }]}
+  jsonld={[ld]} updated={r.updated}>
+  <h1>{tt("areaH1", { area: aname, n: a.offices.length })}</h1>
+  <p class="lead">{lead}</p>
+  <a class="bigbtn" href={mapLink({ lang, area: a, from: here, back: aname })}>🗺 {tt("openMapOf", { name: aname })}</a>
+  <Progress title={tt("progressOf", { name: aname })} ids={a.designIds} unit={tt("designsUnit")} />
+
+  <div class="chips" role="toolbar">
+    <button class="chip" data-filter="all" aria-pressed="true">{tt("filterAll")} <span data-count="all">{a.offices.length}</span></button>
+    <button class="chip" data-filter="todo" aria-pressed="false">{tt("filterTodo")} <span data-count="todo">{a.offices.length}</span></button>
+    <button class="chip" data-filter="done" aria-pressed="false">{tt("filterDone")} <span data-count="done">0</span></button>
+  </div>
+  {[a.offices.slice(0, 8), a.offices.slice(8)].map((part, i) => part.length > 0 && (
+    <>
+      {i === 1 && <AdSlot lang={lang} />}
+      <ul class="rows offices">
+        {part.map((o) => {
+          const ds = currentDesigns(o), s = soon.filter((x) => x.office === o);
+          return (
+            <li data-office-ids={ds.map((x) => x.id).join(",")}>
+              <a href={mapLink({ lang, office: o, from: here, back: aname })}>
+                <span class="dot" aria-hidden="true"></span>
+                <span class="grow">
+                  <b>{o.name}</b><span class="badge">✓ {tt("collectedShort")}</span>
+                  <div class="sub">{o.address.replace(r.name.ja, "")}・{tt("since")} {startYear(o)}{ds.length > 1 ? `・${tt("designsCount", { n: ds.length })}` : ""}</div>
+                  {s.map((x) => <div class="warnline" data-expires={x.kind === "end" ? x.date : plus14(x.date)}>{tt(x.kind === "end" ? "soonEnd" : "soonNew", { date: md(x.date) })}</div>)}
+                </span>
+                <span class="go">{tt("map")} ›</span>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </>
+  ))}
+  <AdSlot lang={lang} />
+
+  <h2>{tt("nearby")}</h2>
+  <div class="grid dense">
+    {nearbyAreas(r, a).map((x) => (
+      <a class="tile" href={paths.area(lang, r, x)} data-tile-ids={x.designIds.join(",")}><b>{nameIn(lang, x.name)}</b><small>{x.offices.length} {tt("officesUnit")}<span data-tile-got></span></small></a>
+    ))}
+  </div>
+</Base>

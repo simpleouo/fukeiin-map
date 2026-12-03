@@ -1,0 +1,28 @@
+---
+// Guide articles from src/content/guide/<lang>/<slug>.md
+import { getCollection, render } from "astro:content";
+import Base from "../../../layouts/Base.astro";
+import AdSlot from "../../../components/AdSlot.astro";
+import { LANGS, t, type Lang } from "../../../i18n";
+import { paths } from "../../../data/regions";
+
+export async function getStaticPaths() {
+  const all = await getCollection("guide", (g) => import.meta.env.DEV || !g.data.draft);
+  return all.filter((g) => (LANGS as readonly string[]).includes(g.id.split("/")[0])).map((g) => {
+    const [lang, ...rest] = g.id.split("/");
+    return { params: { lang, slug: rest.join("/") }, props: { entry: g } };
+  });
+}
+const { entry } = Astro.props;
+const lang = Astro.params.lang as Lang;
+const tt = t(lang);
+const { Content } = await render(entry);
+---
+<Base lang={lang} rest={`guide/${Astro.params.slug}/`} title={`${entry.data.title}｜${tt("site")}`} description={entry.data.description}
+  here={entry.data.title} crumbs={[{ name: tt("home"), href: paths.home(lang) }]} noindex={entry.data.draft}
+  jsonld={[{ "@context": "https://schema.org", "@type": "Article", headline: entry.data.title, description: entry.data.description, inLanguage: tt("htmlLang"), ...(entry.data.updated ? { dateModified: entry.data.updated } : {}) }]}>
+  <h1>{entry.data.title}</h1>
+  {entry.data.draft && <p class="muted">{tt("guideDraft")}</p>}
+  <article class="article"><Content /></article>
+  <AdSlot lang={lang} />
+</Base>

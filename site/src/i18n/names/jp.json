@@ -1,0 +1,836 @@
+{
+ "country": {
+  "ja": "日本",
+  "zh": "日本",
+  "en": "Japan"
+ },
+ "groups": [
+  {
+   "slug": "hokkaido-tohoku",
+   "ja": "北海道・東北",
+   "zh": "北海道・東北",
+   "en": "Hokkaido & Tohoku"
+  },
+  {
+   "slug": "kanto",
+   "ja": "関東",
+   "zh": "關東",
+   "en": "Kanto"
+  },
+  {
+   "slug": "chubu",
+   "ja": "中部",
+   "zh": "中部",
+   "en": "Chubu"
+  },
+  {
+   "slug": "kinki",
+   "ja": "近畿",
+   "zh": "近畿",
+   "en": "Kansai"
+  },
+  {
+   "slug": "chugoku-shikoku",
+   "ja": "中国・四国",
+   "zh": "中國・四國",
+   "en": "Chugoku & Shikoku"
+  },
+  {
+   "slug": "kyushu-okinawa",
+   "ja": "九州・沖縄",
+   "zh": "九州・沖繩",
+   "en": "Kyushu & Okinawa"
+  }
+ ],
+ "regions": [
+  {
+   "group": "hokkaido-tohoku",
+   "slug": "hokkaido",
+   "ja": "北海道",
+   "zh": "北海道",
+   "en": "Hokkaido"
+  },
+  {
+   "group": "hokkaido-tohoku",
+   "slug": "aomori",
+   "ja": "青森県",
+   "zh": "青森縣",
+   "en": "Aomori"
+  },
+  {
+   "group": "hokkaido-tohoku",
+   "slug": "iwate",
+   "ja": "岩手県",
+   "zh": "岩手縣",
+   "en": "Iwate"
+  },
+  {
+   "group": "hokkaido-tohoku",
+   "slug": "miyagi",
+   "ja": "宮城県",
+   "zh": "宮城縣",
+   "en": "Miyagi"
+  },
+  {
+   "group": "hokkaido-tohoku",
+   "slug": "akita",
+   "ja": "秋田県",
+   "zh": "秋田縣",
+   "en": "Akita"
+  },
+  {
+   "group": "hokkaido-tohoku",
+   "slug": "yamagata",
+   "ja": "山形県",
+   "zh": "山形縣",
+   "en": "Yamagata"
+  },
+  {
+   "group": "hokkaido-tohoku",
+   "slug": "fukushima",
+   "ja": "福島県",
+   "zh": "福島縣",
+   "en": "Fukushima"
+  },
+  {
+   "group": "kanto",
+   "slug": "ibaraki",
+   "ja": "茨城県",
+   "zh": "茨城縣",
+   "en": "Ibaraki"
+  },
+  {
+   "group": "kanto",
+   "slug": "tochigi",
+   "ja": "栃木県",
+   "zh": "栃木縣",
+   "en": "Tochigi"
+  },
+  {
+   "group": "kanto",
+   "slug": "gunma",
+   "ja": "群馬県",
+   "zh": "群馬縣",
+   "en": "Gunma"
+  },
+  {
+   "group": "kanto",
+   "slug": "saitama",
+   "ja": "埼玉県",
+   "zh": "埼玉縣",
+   "en": "Saitama"
+  },
+  {
+   "group": "kanto",
+   "slug": "chiba",
+   "ja": "千葉県",
+   "zh": "千葉縣",
+   "en": "Chiba"
+  },
+  {
+   "group": "kanto",
+   "slug": "tokyo",
+   "ja": "東京都",
+   "zh": "東京都",
+   "en": "Tokyo"
+  },
+  {
+   "group": "kanto",
+   "slug": "kanagawa",
+   "ja": "神奈川県",
+   "zh": "神奈川縣",
+   "en": "Kanagawa"
+  },
+  {
+   "group": "chubu",
+   "slug": "niigata",
+   "ja": "新潟県",
+   "zh": "新潟縣",
+   "en": "Niigata"
+  },
+  {
+   "group": "chubu",
+   "slug": "toyama",
+   "ja": "富山県",
+   "zh": "富山縣",
+   "en": "Toyama"
+  },
+  {
+   "group": "chubu",
+   "slug": "ishikawa",
+   "ja": "石川県",
+   "zh": "石川縣",
+   "en": "Ishikawa"
+  },
+  {
+   "group": "chubu",
+   "slug": "fukui",
+   "ja": "福井県",
+   "zh": "福井縣",
+   "en": "Fukui"
+  },
+  {
+   "group": "chubu",
+   "slug": "yamanashi",
+   "ja": "山梨県",
+   "zh": "山梨縣",
+   "en": "Yamanashi"
+  },
+  {
+   "group": "chubu",
+   "slug": "nagano",
+   "ja": "長野県",
+   "zh": "長野縣",
+   "en": "Nagano"
+  },
+  {
+   "group": "chubu",
+   "slug": "gifu",
+   "ja": "岐阜県",
+   "zh": "岐阜縣",
+   "en": "Gifu"
+  },
+  {
+   "group": "chubu",
+   "slug": "shizuoka",
+   "ja": "静岡県",
+   "zh": "靜岡縣",
+   "en": "Shizuoka"
+  },
+  {
+   "group": "chubu",
+   "slug": "aichi",
+   "ja": "愛知県",
+   "zh": "愛知縣",
+   "en": "Aichi"
+  },
+  {
+   "group": "kinki",
+   "slug": "mie",
+   "ja": "三重県",
+   "zh": "三重縣",
+   "en": "Mie"
+  },
+  {
+   "group": "kinki",
+   "slug": "shiga",
+   "ja": "滋賀県",
+   "zh": "滋賀縣",
+   "en": "Shiga"
+  },
+  {
+   "group": "kinki",
+   "slug": "kyoto",
+   "ja": "京都府",
+   "zh": "京都府",
+   "en": "Kyoto"
+  },
+  {
+   "group": "kinki",
+   "slug": "osaka",
+   "ja": "大阪府",
+   "zh": "大阪府",
+   "en": "Osaka"
+  },
+  {
+   "group": "kinki",
+   "slug": "hyogo",
+   "ja": "兵庫県",
+   "zh": "兵庫縣",
+   "en": "Hyogo"
+  },
+  {
+   "group": "kinki",
+   "slug": "nara",
+   "ja": "奈良県",
+   "zh": "奈良縣",
+   "en": "Nara"
+  },
+  {
+   "group": "kinki",
+   "slug": "wakayama",
+   "ja": "和歌山県",
+   "zh": "和歌山縣",
+   "en": "Wakayama"
+  },
+  {
+   "group": "chugoku-shikoku",
+   "slug": "tottori",
+   "ja": "鳥取県",
+   "zh": "鳥取縣",
+   "en": "Tottori"
+  },
+  {
+   "group": "chugoku-shikoku",
+   "slug": "shimane",
+   "ja": "島根県",
+   "zh": "島根縣",
+   "en": "Shimane"
+  },
+  {
+   "group": "chugoku-shikoku",
+   "slug": "okayama",
+   "ja": "岡山県",
+   "zh": "岡山縣",
+   "en": "Okayama"
+  },
+  {
+   "group": "chugoku-shikoku",
+   "slug": "hiroshima",
+   "ja": "広島県",
+   "zh": "廣島縣",
+   "en": "Hiroshima"
+  },
+  {
+   "group": "chugoku-shikoku",
+   "slug": "yamaguchi",
+   "ja": "山口県",
+   "zh": "山口縣",
+   "en": "Yamaguchi"
+  },
+  {
+   "group": "chugoku-shikoku",
+   "slug": "tokushima",
+   "ja": "徳島県",
+   "zh": "德島縣",
+   "en": "Tokushima"
+  },
+  {
+   "group": "chugoku-shikoku",
+   "slug": "kagawa",
+   "ja": "香川県",
+   "zh": "香川縣",
+   "en": "Kagawa"
+  },
+  {
+   "group": "chugoku-shikoku",
+   "slug": "ehime",
+   "ja": "愛媛県",
+   "zh": "愛媛縣",
+   "en": "Ehime"
+  },
+  {
+   "group": "chugoku-shikoku",
+   "slug": "kochi",
+   "ja": "高知県",
+   "zh": "高知縣",
+   "en": "Kochi"
+  },
+  {
+   "group": "kyushu-okinawa",
+   "slug": "fukuoka",
+   "ja": "福岡県",
+   "zh": "福岡縣",
+   "en": "Fukuoka"
+  },
+  {
+   "group": "kyushu-okinawa",
+   "slug": "saga",
+   "ja": "佐賀県",
+   "zh": "佐賀縣",
+   "en": "Saga"
+  },
+  {
+   "group": "kyushu-okinawa",
+   "slug": "nagasaki",
+   "ja": "長崎県",
+   "zh": "長崎縣",
+   "en": "Nagasaki"
+  },
+  {
+   "group": "kyushu-okinawa",
+   "slug": "kumamoto",
+   "ja": "熊本県",
+   "zh": "熊本縣",
+   "en": "Kumamoto"
+  },
+  {
+   "group": "kyushu-okinawa",
+   "slug": "oita",
+   "ja": "大分県",
+   "zh": "大分縣",
+   "en": "Oita"
+  },
+  {
+   "group": "kyushu-okinawa",
+   "slug": "miyazaki",
+   "ja": "宮崎県",
+   "zh": "宮崎縣",
+   "en": "Miyazaki"
+  },
+  {
+   "group": "kyushu-okinawa",
+   "slug": "kagoshima",
+   "ja": "鹿児島県",
+   "zh": "鹿兒島縣",
+   "en": "Kagoshima"
+  },
+  {
+   "group": "kyushu-okinawa",
+   "slug": "okinawa",
+   "ja": "沖縄県",
+   "zh": "沖繩縣",
+   "en": "Okinawa"
+  }
+ ],
+ "areas": {
+  "tokyo": {
+   "groups": [
+    {
+     "slug": "23ku",
+     "ja": "23区",
+     "zh": "23 區",
+     "en": "23 Special Wards"
+    },
+    {
+     "slug": "tama",
+     "ja": "多摩地域",
+     "zh": "多摩地區",
+     "en": "Tama Area"
+    },
+    {
+     "slug": "islands",
+     "ja": "島しょ部",
+     "zh": "島嶼",
+     "en": "Islands"
+    }
+   ],
+   "list": [
+    {
+     "group": "23ku",
+     "slug": "chiyoda",
+     "ja": "千代田区",
+     "zh": "千代田區",
+     "en": "Chiyoda City"
+    },
+    {
+     "group": "23ku",
+     "slug": "chuo",
+     "ja": "中央区",
+     "zh": "中央區",
+     "en": "Chuo City"
+    },
+    {
+     "group": "23ku",
+     "slug": "minato",
+     "ja": "港区",
+     "zh": "港區",
+     "en": "Minato City"
+    },
+    {
+     "group": "23ku",
+     "slug": "shinjuku",
+     "ja": "新宿区",
+     "zh": "新宿區",
+     "en": "Shinjuku City"
+    },
+    {
+     "group": "23ku",
+     "slug": "bunkyo",
+     "ja": "文京区",
+     "zh": "文京區",
+     "en": "Bunkyo City"
+    },
+    {
+     "group": "23ku",
+     "slug": "taito",
+     "ja": "台東区",
+     "zh": "台東區",
+     "en": "Taito City"
+    },
+    {
+     "group": "23ku",
+     "slug": "sumida",
+     "ja": "墨田区",
+     "zh": "墨田區",
+     "en": "Sumida City"
+    },
+    {
+     "group": "23ku",
+     "slug": "koto",
+     "ja": "江東区",
+     "zh": "江東區",
+     "en": "Koto City"
+    },
+    {
+     "group": "23ku",
+     "slug": "shinagawa",
+     "ja": "品川区",
+     "zh": "品川區",
+     "en": "Shinagawa City"
+    },
+    {
+     "group": "23ku",
+     "slug": "meguro",
+     "ja": "目黒区",
+     "zh": "目黑區",
+     "en": "Meguro City"
+    },
+    {
+     "group": "23ku",
+     "slug": "ota",
+     "ja": "大田区",
+     "zh": "大田區",
+     "en": "Ota City"
+    },
+    {
+     "group": "23ku",
+     "slug": "setagaya",
+     "ja": "世田谷区",
+     "zh": "世田谷區",
+     "en": "Setagaya City"
+    },
+    {
+     "group": "23ku",
+     "slug": "shibuya",
+     "ja": "渋谷区",
+     "zh": "澀谷區",
+     "en": "Shibuya City"
+    },
+    {
+     "group": "23ku",
+     "slug": "nakano",
+     "ja": "中野区",
+     "zh": "中野區",
+     "en": "Nakano City"
+    },
+    {
+     "group": "23ku",
+     "slug": "suginami",
+     "ja": "杉並区",
+     "zh": "杉並區",
+     "en": "Suginami City"
+    },
+    {
+     "group": "23ku",
+     "slug": "toshima",
+     "ja": "豊島区",
+     "zh": "豐島區",
+     "en": "Toshima City"
+    },
+    {
+     "group": "23ku",
+     "slug": "kita",
+     "ja": "北区",
+     "zh": "北區",
+     "en": "Kita City"
+    },
+    {
+     "group": "23ku",
+     "slug": "arakawa",
+     "ja": "荒川区",
+     "zh": "荒川區",
+     "en": "Arakawa City"
+    },
+    {
+     "group": "23ku",
+     "slug": "itabashi",
+     "ja": "板橋区",
+     "zh": "板橋區",
+     "en": "Itabashi City"
+    },
+    {
+     "group": "23ku",
+     "slug": "nerima",
+     "ja": "練馬区",
+     "zh": "練馬區",
+     "en": "Nerima City"
+    },
+    {
+     "group": "23ku",
+     "slug": "adachi",
+     "ja": "足立区",
+     "zh": "足立區",
+     "en": "Adachi City"
+    },
+    {
+     "group": "23ku",
+     "slug": "katsushika",
+     "ja": "葛飾区",
+     "zh": "葛飾區",
+     "en": "Katsushika City"
+    },
+    {
+     "group": "23ku",
+     "slug": "edogawa",
+     "ja": "江戸川区",
+     "zh": "江戶川區",
+     "en": "Edogawa City"
+    },
+    {
+     "group": "tama",
+     "slug": "hachioji",
+     "ja": "八王子市",
+     "zh": "八王子市",
+     "en": "Hachioji City"
+    },
+    {
+     "group": "tama",
+     "slug": "tachikawa",
+     "ja": "立川市",
+     "zh": "立川市",
+     "en": "Tachikawa City"
+    },
+    {
+     "group": "tama",
+     "slug": "musashino",
+     "ja": "武蔵野市",
+     "zh": "武藏野市",
+     "en": "Musashino City"
+    },
+    {
+     "group": "tama",
+     "slug": "mitaka",
+     "ja": "三鷹市",
+     "zh": "三鷹市",
+     "en": "Mitaka City"
+    },
+    {
+     "group": "tama",
+     "slug": "ome",
+     "ja": "青梅市",
+     "zh": "青梅市",
+     "en": "Ome City"
+    },
+    {
+     "group": "tama",
+     "slug": "fuchu",
+     "ja": "府中市",
+     "zh": "府中市",
+     "en": "Fuchu City"
+    },
+    {
+     "group": "tama",
+     "slug": "akishima",
+     "ja": "昭島市",
+     "zh": "昭島市",
+     "en": "Akishima City"
+    },
+    {
+     "group": "tama",
+     "slug": "chofu",
+     "ja": "調布市",
+     "zh": "調布市",
+     "en": "Chofu City"
+    },
+    {
+     "group": "tama",
+     "slug": "machida",
+     "ja": "町田市",
+     "zh": "町田市",
+     "en": "Machida City"
+    },
+    {
+     "group": "tama",
+     "slug": "koganei",
+     "ja": "小金井市",
+     "zh": "小金井市",
+     "en": "Koganei City"
+    },
+    {
+     "group": "tama",
+     "slug": "kodaira",
+     "ja": "小平市",
+     "zh": "小平市",
+     "en": "Kodaira City"
+    },
+    {
+     "group": "tama",
+     "slug": "hino",
+     "ja": "日野市",
+     "zh": "日野市",
+     "en": "Hino City"
+    },
+    {
+     "group": "tama",
+     "slug": "higashimurayama",
+     "ja": "東村山市",
+     "zh": "東村山市",
+     "en": "Higashimurayama City"
+    },
+    {
+     "group": "tama",
+     "slug": "kokubunji",
+     "ja": "国分寺市",
+     "zh": "國分寺市",
+     "en": "Kokubunji City"
+    },
+    {
+     "group": "tama",
+     "slug": "kunitachi",
+     "ja": "国立市",
+     "zh": "國立市",
+     "en": "Kunitachi City"
+    },
+    {
+     "group": "tama",
+     "slug": "fussa",
+     "ja": "福生市",
+     "zh": "福生市",
+     "en": "Fussa City"
+    },
+    {
+     "group": "tama",
+     "slug": "komae",
+     "ja": "狛江市",
+     "zh": "狛江市",
+     "en": "Komae City"
+    },
+    {
+     "group": "tama",
+     "slug": "higashiyamato",
+     "ja": "東大和市",
+     "zh": "東大和市",
+     "en": "Higashiyamato City"
+    },
+    {
+     "group": "tama",
+     "slug": "kiyose",
+     "ja": "清瀬市",
+     "zh": "清瀨市",
+     "en": "Kiyose City"
+    },
+    {
+     "group": "tama",
+     "slug": "higashikurume",
+     "ja": "東久留米市",
+     "zh": "東久留米市",
+     "en": "Higashikurume City"
+    },
+    {
+     "group": "tama",
+     "slug": "musashimurayama",
+     "ja": "武蔵村山市",
+     "zh": "武藏村山市",
+     "en": "Musashimurayama City"
+    },
+    {
+     "group": "tama",
+     "slug": "tama",
+     "ja": "多摩市",
+     "zh": "多摩市",
+     "en": "Tama City"
+    },
+    {
+     "group": "tama",
+     "slug": "inagi",
+     "ja": "稲城市",
+     "zh": "稻城市",
+     "en": "Inagi City"
+    },
+    {
+     "group": "tama",
+     "slug": "hamura",
+     "ja": "羽村市",
+     "zh": "羽村市",
+     "en": "Hamura City"
+    },
+    {
+     "group": "tama",
+     "slug": "akiruno",
+     "ja": "あきる野市",
+     "zh": "秋留野市",
+     "en": "Akiruno City"
+    },
+    {
+     "group": "tama",
+     "slug": "nishitokyo",
+     "ja": "西東京市",
+     "zh": "西東京市",
+     "en": "Nishitokyo City"
+    },
+    {
+     "group": "tama",
+     "slug": "mizuho",
+     "ja": "瑞穂町",
+     "zh": "瑞穗町",
+     "en": "Mizuho Town"
+    },
+    {
+     "group": "tama",
+     "slug": "hinode",
+     "ja": "日の出町",
+     "zh": "日之出町",
+     "en": "Hinode Town"
+    },
+    {
+     "group": "tama",
+     "slug": "hinohara",
+     "ja": "檜原村",
+     "zh": "檜原村",
+     "en": "Hinohara Village"
+    },
+    {
+     "group": "tama",
+     "slug": "okutama",
+     "ja": "奥多摩町",
+     "zh": "奧多摩町",
+     "en": "Okutama Town"
+    },
+    {
+     "group": "islands",
+     "slug": "oshima",
+     "ja": "大島町",
+     "zh": "大島町",
+     "en": "Oshima Town"
+    },
+    {
+     "group": "islands",
+     "slug": "toshima-village",
+     "ja": "利島村",
+     "zh": "利島村",
+     "en": "Toshima Village"
+    },
+    {
+     "group": "islands",
+     "slug": "niijima",
+     "ja": "新島村",
+     "zh": "新島村",
+     "en": "Niijima Village"
+    },
+    {
+     "group": "islands",
+     "slug": "kozushima",
+     "ja": "神津島村",
+     "zh": "神津島村",
+     "en": "Kozushima Village"
+    },
+    {
+     "group": "islands",
+     "slug": "miyake",
+     "ja": "三宅村",
+     "zh": "三宅村",
+     "en": "Miyake Village"
+    },
+    {
+     "group": "islands",
+     "slug": "mikurajima",
+     "ja": "御蔵島村",
+     "zh": "御藏島村",
+     "en": "Mikurajima Village"
+    },
+    {
+     "group": "islands",
+     "slug": "hachijo",
+     "ja": "八丈町",
+     "zh": "八丈町",
+     "en": "Hachijo Town"
+    },
+    {
+     "group": "islands",
+     "slug": "aogashima",
+     "ja": "青ヶ島村",
+     "zh": "青島村",
+     "en": "Aogashima Village"
+    },
+    {
+     "group": "islands",
+     "slug": "ogasawara",
+     "ja": "小笠原村",
+     "zh": "小笠原村",
+     "en": "Ogasawara Village"
+    }
+   ]
+  }
+ }
+}

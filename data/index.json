@@ -1,0 +1,21 @@
+{
+ "countries": {
+  "jp": {
+   "regions": {
+    "tokyo": {
+     "file": "data/tokyo.json",
+     "updated": "2026-11-27",
+     "offices": 649,
+     "designs": 652,
+     "areas": 62,
+     "bbox": [
+      139.013916,
+      26.660128,
+      142.20961,
+      35.858006
+     ]
+    }
+   }
+  }
+ }
+}

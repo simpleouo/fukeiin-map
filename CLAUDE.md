@@ -13,7 +13,9 @@
 
 ## 結構
 
-- `index.html`：整個網頁（MapLibre 放在 `vendor/`，地圖圖資來自 OpenFreeMap）
+- `index.html`：目前上線的舊網站（GitHub Pages），整個網頁就是地圖（MapLibre 放在 `vendor/`，地圖圖資來自 OpenFreeMap）
+- `site/`：新網站（Astro，還沒部署，之後放 Cloudflare Workers）。內容頁在 `site/src/pages/`，地圖在 `site/public/map/index.html`（從舊的 `index.html` 複製改的，**修改地圖時兩份都要改**）。規劃見 `docs/頁面規劃.md`
+- `data/index.json`：有資料的國家和地區清單，由 `scripts/build_index.py` 產生
 - `data/tokyo.json`：郵局與風景印資料，由 `scripts/build_data.py` 產生，不要手動編輯
 - `docs/製作過程.md`：規劃與製作紀錄，有重大改動時要一起更新
 - 收集紀錄存在使用者瀏覽器的 localStorage（`fukeiin.collected.v1`，以風景印 id 為 key），改資料格式時要保持相容

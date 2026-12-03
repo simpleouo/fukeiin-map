@@ -1,0 +1,78 @@
+---
+// Every content page: <head> (title, description, canonical, hreflang, JSON-LD), header with language switch,
+// breadcrumbs, footer with the disclaimer. `rest` is the path after /<lang>/ (used to build other-language URLs).
+import "../styles/site.css";
+import { ALL_LANGS, LANGS, LANG_LABEL, HREFLANG, t, type Lang } from "../i18n";
+
+interface Crumb { name: string; href: string }
+interface Props {
+  lang: Lang; title: string; description: string; rest: string;
+  crumbs?: Crumb[]; here?: string; jsonld?: object[]; noindex?: boolean; canonical?: string; updated?: string;
+}
+const { lang, title, description, rest, crumbs = [], jsonld = [], noindex = false, updated } = Astro.props;
+const here = Astro.props.here ?? title.split("｜")[0];
+const tt = t(lang);
+const site = Astro.site!;
+const abs = (p: string) => new URL(p, site).href;
+const canonical = abs(Astro.props.canonical ?? Astro.url.pathname);
+const langPath = (l: string) => `/${l}/${rest}`;
+const breadcrumbLd = crumbs.length ? [{
+  "@context": "https://schema.org", "@type": "BreadcrumbList",
+  itemListElement: [...crumbs, { name: here, href: Astro.url.pathname }].map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.name, item: abs(c.href) })),
+}] : [];
+const ld = [...breadcrumbLd, ...jsonld];
+---
+<!doctype html>
+<html lang={tt("htmlLang")}>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#c8102e">
+  <title>{title}</title>
+  <meta name="description" content={description}>
+  {noindex && <meta name="robots" content="noindex">}
+  <link rel="canonical" href={canonical}>
+  {LANGS.map((l) => <link rel="alternate" hreflang={HREFLANG[l]} href={abs(langPath(l))}>)}
+  <link rel="alternate" hreflang="x-default" href={abs(langPath("zh"))}>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content={tt("site")}>
+  <meta property="og:title" content={title}>
+  <meta property="og:description" content={description}>
+  <meta property="og:url" content={canonical}>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="sitemap" href="/sitemap-index.xml">
+  {ld.length > 0 && <script type="application/ld+json" set:html={JSON.stringify(ld.length === 1 ? ld[0] : ld)} />}
+</head>
+<body>
+  <a class="skip" href="#main">{tt("skip")}</a>
+  <header class="site-head">
+    <div class="wrap">
+      <a class="logo" href={`/${lang}/`}><span class="stamp" aria-hidden="true">〒</span>{tt("site")}</a>
+      <nav class="langs" aria-label="Language">
+        {ALL_LANGS.map((l) => (LANGS as readonly string[]).includes(l)
+          ? <a href={langPath(l)} hreflang={HREFLANG[l]} class={l === lang ? "on" : ""} aria-current={l === lang ? "true" : undefined}>{LANG_LABEL[l]}</a>
+          : <span class="off" title={tt("langSoon")}>{LANG_LABEL[l]}</span>)}
+      </nav>
+    </div>
+  </header>
+  <div class="wrap">
+    <main id="main">
+      {crumbs.length > 0 && (
+        <ol class="crumbs">
+          {crumbs.map((c) => <li><a href={c.href}>{c.name}</a></li>)}
+          <li aria-current="page">{here}</li>
+        </ol>
+      )}
+      <slot />
+    </main>
+    <footer class="site-foot">
+      <p>{tt("disclaimer")}</p>
+      {updated && <p>{tt("source", { date: updated })}</p>}
+    </footer>
+  </div>
+  <script>
+    import { applyCollected } from "../scripts/collected";
+    applyCollected();
+  </script>
+</body>
+</html>

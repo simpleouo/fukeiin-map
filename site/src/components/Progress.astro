@@ -1,0 +1,12 @@
+---
+// Collection progress for a set of designs. The number collected is filled in on the phone (collected.ts).
+interface Props { title: string; ids: number[]; unit: string; note?: string; rows?: { label: string; ids: number[] }[] }
+const { title, ids, unit, note, rows = [] } = Astro.props;
+---
+<div class="card progress" data-progress data-ids={ids.join(",")}>
+  <div class="row"><span><b>{title}</b>{note && <span class="muted"> {note}</span>}</span><span><b data-got>0</b> / {ids.length} {unit}</span></div>
+  <div class="bar"><i></i></div>
+  {rows.map((r) => (
+    <div class="row muted" data-progress data-ids={r.ids.join(",")} style="margin-top:8px"><span>{r.label}</span><span><span data-got>0</span> / {r.ids.length} {unit}</span></div>
+  ))}
+</div>

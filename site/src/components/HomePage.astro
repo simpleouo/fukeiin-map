@@ -1,0 +1,48 @@
+---
+// Home page body, used by both / and /<lang>/.
+import Base from "../layouts/Base.astro";
+import Progress from "./Progress.astro";
+import SoonList from "./SoonList.astro";
+import AdSlot from "./AdSlot.astro";
+import GuideList from "./GuideList.astro";
+import { t, nameIn, type Lang } from "../i18n";
+import { allRegions, soonItems, names, paths, mapLink, INDEX } from "../data/regions";
+
+interface Props { lang: Lang; canonical?: string }
+const { lang, canonical } = Astro.props;
+const tt = t(lang);
+const regions = allRegions();
+const offices = regions.reduce((s, r) => s + r.offices.length, 0);
+const designs = regions.flatMap((r) => r.designIds);
+const countries = Object.keys(INDEX.countries);
+const updated = regions.map((r) => r.updated).sort().at(-1);
+const flags: Record<string, string> = { jp: "🇯🇵", kr: "🇰🇷", tw: "🇹🇼" };
+---
+<Base lang={lang} rest="" title={tt("homeTitle")} description={tt("homeDesc")} canonical={canonical} updated={updated}
+  jsonld={[{ "@context": "https://schema.org", "@type": "WebSite", name: tt("site"), url: new URL(paths.home(lang), Astro.site).href, inLanguage: tt("htmlLang") }]}>
+  <h1>{tt("homeH1")}</h1>
+  <p class="lead">{tt("homeLead", { regions: regions.length, offices, designs: designs.length })}</p>
+  <a class="bigbtn" href={mapLink({ lang })}>🗺 {tt("openMap")}</a>
+
+  <Progress title={tt("progress")} note={tt("progressNote")} ids={designs} unit={tt("designsUnit")}
+    rows={regions.map((r) => ({ label: `${flags[r.country] ?? ""} ${nameIn(lang, names(r.country).country)}・${nameIn(lang, r.name)}`, ids: r.designIds }))} />
+
+  <h2>{tt("chooseCountry")}</h2>
+  {countries.map((c) => {
+    const rs = regions.filter((r) => r.country === c);
+    return (
+      <a class="card country" href={paths.country(lang, c)} style="margin-bottom:8px">
+        <span class="flag" aria-hidden="true">{flags[c] ?? "🏳️"}</span>
+        <span class="grow"><b>{nameIn(lang, names(c).country)}</b><br>
+          <span class="muted">{rs.map((r) => nameIn(lang, r.name)).join("、")}・{rs.reduce((s, r) => s + r.offices.length, 0)} {tt("officesUnit")}</span></span>
+        <span class="go">›</span>
+      </a>
+    );
+  })}
+  <p class="muted">{tt("otherCountriesSoon")}</p>
+
+  <SoonList lang={lang} items={soonItems(regions)} showRegion max={5} />
+  <AdSlot lang={lang} />
+  <GuideList lang={lang} title={tt("guides")} />
+  <AdSlot lang={lang} />
+</Base>

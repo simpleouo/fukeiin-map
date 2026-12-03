@@ -11,7 +11,7 @@
 - Google Maps 導航、查營業時間
 - 收集紀錄存在瀏覽器裡，可匯出／匯入備份檔
 
-完整的規劃與製作紀錄見 [docs/製作過程.md](docs/製作過程.md)。
+完整的規劃與製作紀錄見 [docs/製作過程.md](docs/製作過程.md)，新網站的頁面規劃見 [docs/頁面規劃.md](docs/頁面規劃.md)。
 
 ## 資料來源
 
@@ -36,4 +36,18 @@ python3 scripts/fetch_detail.py raw/tokyo_list.json raw/tokyo_detail.json   # �
 python3 scripts/build_data.py raw/tokyo_detail.json data/tokyo.json
 ```
 
+最後再執行 `python3 scripts/build_index.py`，更新地區清單 `data/index.json`。
+
 需要能連到 `www.post.japanpost.jp` 和 `msearch.gsi.go.jp`。`raw/geocode_cache.json` 是座標的快取，可以加快更新速度。
+
+## 新網站（製作中）
+
+`site/` 是用 [Astro](https://astro.build/) 做的新版網站：首頁 → 國家 → 地區 → 區市町村列表 → 地圖。還沒部署，之後會放到 Cloudflare Workers。在自己的電腦上預覽（需要 Node.js 22.23.4 以上）：
+
+```bash
+cd site
+npm install
+npm run dev
+```
+
+開啟 http://localhost:4321/zh/ 。正式建置用 `npm run build`，產生的網站在 `site/dist/`。

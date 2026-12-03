@@ -1,0 +1,27 @@
+---
+// Designs ending soon / new designs, worked out when the site is built. Items hide themselves on the phone
+// once their date has passed, in case the site has not been rebuilt since.
+import { t, nameIn, type Lang } from "../i18n";
+import { mapLink, paths, type SoonItem } from "../data/regions";
+interface Props { lang: Lang; items: SoonItem[]; showRegion?: boolean; max?: number }
+const { lang, items, showRegion = false, max = 8 } = Astro.props;
+const tt = t(lang);
+const md = (d: string) => `${+d.slice(5, 7)}/${+d.slice(8, 10)}`;
+const plus14 = (d: string) => { const x = new Date(d); x.setDate(x.getDate() + 14); return x.toISOString().slice(0, 10); };
+---
+{items.length > 0 && (
+  <>
+    <h2>{tt("soonTitle")}</h2>
+    <ul class="rows">
+      {items.slice(0, max).map((s) => (
+        <li data-expires={s.kind === "end" ? s.date : plus14(s.date)}>
+          <a href={mapLink({ lang, office: s.office, from: paths.area(lang, s.region, s.area), back: nameIn(lang, s.area.name) })}>
+            <span class={`tag ${s.kind}`}>{tt(s.kind === "end" ? "soonEnd" : "soonNew", { date: md(s.date) })}</span>
+            <span class="grow">{s.office.name}</span>
+            <span class="muted">{showRegion ? `${nameIn(lang, s.region.name)}・` : ""}{nameIn(lang, s.area.name)}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </>
+)}

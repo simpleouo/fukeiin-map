@@ -1,0 +1,10 @@
+---
+import Base from "../layouts/Base.astro";
+import { t } from "../i18n";
+const tt = t("zh");
+---
+<Base lang="zh" rest="" title={`${tt("notFoundTitle")}｜${tt("site")}`} description={tt("notFoundLead")} noindex>
+  <h1>{tt("notFoundTitle")}</h1>
+  <p class="lead">{tt("notFoundLead")}</p>
+  <a class="bigbtn" href="/zh/">{tt("home")}</a>
+</Base>
