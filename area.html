@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#EFEBDD">
+<title>台東區的風景印郵局｜風景印地圖</title>
+<meta name="description" content="台東區有風景印的郵局列表，標示已收集與未收集。">
+<style>
+/* 首頁（設計樣板）：奶茶和紙 × 北歐，偏綠。地圖頁見 index_sty1.html */
+:root {
+  --bg: #EFEBDD;          /* 微綠的亞麻米 */
+  --card: #FAF8F0;
+  --card-2: #E7E8D6;      /* 淡苔 */
+  --fg: #2A2B25;
+  --muted: #5A5C4F;       /* 次要文字要夠深，奶茶底上才讀得到 */
+  --line: rgba(42, 43, 37, .16);
+  --forest: #3E574B;      /* 主色：森林綠 */
+  --forest-d: #2C4237;
+  --cta: #3E574B; --cta-ink: #F7F4EA;
+  --sage: #A9B9A0;
+  --wood: #C89E69;
+  --deep: #1F3B4D;        /* 深海藍：即將廢止 */
+  --deep-ink: #EAF0EC;
+  --red: #B7372E;         /* 朱：只用在印章和未收集 */
+  --amber: #C48A2C;
+  --green-ink: #3F5E3A;   /* 已收集印章 */
+  /* 插畫 */
+  --sky1: #DCE5D3; --sky2: #F6EBD3; --fuji: #9FB2A6; --snow: #FAF6EA; --far: #C3CBB6; --bld: #5B7567;
+  --hill1: #8EA689; --tower: #C4503E; --skytree: #36525F;
+  --radius: 16px; --radius-lg: 28px;
+  --shadow: 0 1px 2px rgba(42, 43, 37, .06), 0 8px 28px rgba(42, 43, 37, .08);
+  --font: -apple-system, BlinkMacSystemFont, "PingFang TC", "Hiragino Sans", "Noto Sans TC", "Noto Sans JP", "Microsoft JhengHei", sans-serif;
+  --serif: "Hiragino Mincho ProN", "Hiragino Mincho Pro", "Noto Serif TC", "Noto Serif JP", "Noto Serif CJK TC", "Songti TC", "Yu Mincho", serif;
+  --safe-l: env(safe-area-inset-left, 0px); --safe-r: env(safe-area-inset-right, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #1B221E; --card: #232C27; --card-2: #2B362F; --fg: #ECE8DA; --muted: #B3B8A6; --line: rgba(236, 232, 218, .2);
+    --forest: #9CC4AB; --forest-d: #7FAE90; --cta: #6E9B82; --cta-ink: #11201A; --sage: #51695A; --deep: #17303F; --deep-ink: #E6EEEA;
+    --red: #E5675C; --amber: #E1A94A; --green-ink: #9DC48F;
+    --sky1: #22302A; --sky2: #3A392D; --fuji: #46594F; --snow: #CFCFBD; --far: #2F3D35; --bld: #3A4F43; --hill1: #3F5A4A; --tower: #D4705D; --skytree: #6C8E9C;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 28px rgba(0, 0, 0, .35); color-scheme: dark; }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.75 var(--font); -webkit-text-size-adjust: 100%; }
+/* 和紙紋：貼在最底層，不用混合模式，捲動不吃效能 */
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .3;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='.03 .35' numOctaves='4' seed='4'/><feColorMatrix values='0 0 0 0 .42  0 0 0 0 .42  0 0 0 0 .32  0 0 0 1.1 -.42'/></filter><rect width='300' height='300' filter='url(%23f)'/></svg>"); }
+@media (prefers-color-scheme: dark) { body::before { opacity: .07; } }
+a { color: inherit; }
+h1, h2, h3, p { margin: 0; }
+.wrap { max-width: 1160px; margin: 0 auto; padding: 0 max(20px, var(--safe-r)) 0 max(20px, var(--safe-l)); }
+:focus-visible { outline: 2px solid var(--forest); outline-offset: 3px; border-radius: 4px; }
+
+/* 頂部列 */
+.top { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+.top .wrap { display: flex; align-items: center; gap: 16px; height: 60px; }
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 500; letter-spacing: .06em; font-size: 17px; }
+.brand svg { width: 34px; height: 34px; flex: none; }
+.nav { margin-left: auto; display: flex; align-items: center; gap: 4px; font-size: 14px; }
+.nav a { text-decoration: none; padding: 6px 12px; border-radius: 999px; color: var(--muted); }
+.nav a:hover { background: var(--card-2); color: var(--fg); }
+.lang { display: flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; margin-left: 8px; }
+.lang span { padding: 3px 11px; font-size: 13px; color: var(--muted); }
+.lang span[aria-current] { background: var(--forest); color: var(--cta-ink); }
+.lang span[aria-disabled] { opacity: .55; }
+@media (max-width: 640px) { .nav a { display: none; } .nav { margin-left: auto; } }
+
+/* Hero */
+.hero { display: grid; gap: 28px; padding: 28px 0 8px; align-items: center; }
+@media (min-width: 880px) { .hero { grid-template-columns: 1fr 1.18fr; gap: 48px; padding: 48px 0 16px; } }
+.hero-art { order: -1; border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow); aspect-ratio: 16 / 11; position: relative; background: var(--sky1); }
+@media (min-width: 880px) { .hero-art { order: 0; aspect-ratio: 5 / 4; } }
+.hero-art svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.eyebrow { font-size: 11px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; color: var(--forest); display: flex; align-items: center; gap: 8px; }
+.eyebrow svg { width: 22px; height: 22px; }
+.display { font-size: clamp(44px, 7vw, 76px); line-height: 1.1; font-weight: 500; letter-spacing: -.015em; margin: 10px 0 14px; }
+.display small { display: block; font: 400 clamp(15px, 2vw, 18px)/1.6 var(--font); letter-spacing: .04em; color: var(--muted); margin-top: 10px; }
+.lead { color: var(--fg); max-width: 30em; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 24px; }
+.chip { display: inline-flex; align-items: center; gap: 7px; background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 4px 14px; font-size: 14px; }
+.chip b { font-weight: 500; color: var(--forest); font-variant-numeric: tabular-nums; }
+.btns { display: flex; flex-wrap: wrap; gap: 12px; }
+.btn { display: inline-flex; align-items: center; gap: 9px; border-radius: 999px; padding: 14px 26px; font-weight: 500; font-size: 15px; letter-spacing: .04em;
+  text-decoration: none; border: 1px solid transparent; cursor: pointer; transition: transform .15s, box-shadow .15s; }
+.btn svg { width: 20px; height: 20px; flex: none; }
+.btn.primary { background: var(--cta); color: var(--cta-ink); box-shadow: var(--shadow); }
+.btn.primary:hover { transform: translateY(-1px); }
+.btn.outline { color: var(--forest); border-color: var(--forest); background: transparent; }
+.btn.outline:hover { background: var(--card-2); }
+
+/* 區塊 */
+section { padding: 72px 0 0; }
+.sec-head { margin-bottom: 26px; }
+.sec-head h2 { font-size: clamp(26px, 3.6vw, 38px); line-height: 1.25; font-weight: 500; margin-top: 8px; }
+.sec-head p { color: var(--muted); margin-top: 6px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+
+/* 收集進度 */
+.progress { display: grid; gap: 28px; padding: 28px; }
+@media (min-width: 760px) { .progress { grid-template-columns: 220px 1fr; padding: 36px; gap: 40px; align-items: center; } }
+.ring { position: relative; width: 190px; height: 190px; margin: 0 auto; }
+.ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring .bg { stroke: var(--card-2); } .ring .fg { stroke: var(--forest); stroke-linecap: round; transition: stroke-dashoffset 1s cubic-bezier(.2, .7, .2, 1); }
+.ring .num { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+.ring .num b { font-size: 44px; line-height: 1; font-weight: 500; color: var(--forest); font-variant-numeric: tabular-nums; }
+.ring .num span { font-size: 13px; color: var(--muted); margin-top: 6px; }
+.prog-info h3 { font-size: 20px; font-weight: 500; line-height: 1.4; }
+.prog-info h3 b { font-size: 32px; color: var(--forest); font-weight: 500; font-variant-numeric: tabular-nums; }
+.prog-info .sub { color: var(--muted); font-size: 14px; margin-top: 2px; }
+.bars { display: grid; gap: 12px; margin: 20px 0 24px; }
+.bar-row { display: grid; grid-template-columns: 6.5em 1fr auto; gap: 12px; align-items: center; font-size: 14px; }
+.bar { height: 8px; background: var(--card-2); border-radius: 99px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--forest); border-radius: 99px; width: 0; transition: width 1s cubic-bezier(.2, .7, .2, 1); }
+.bar-row span:last-child { color: var(--muted); font-variant-numeric: tabular-nums; }
+.stamps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+@media (max-width: 560px) { .stamps { grid-template-columns: repeat(2, 1fr); gap: 14px 10px; } }
+.slot { text-align: center; min-width: 0; }
+.slot .st { aspect-ratio: 1; display: grid; place-items: center; color: var(--green-ink); }
+.slot .st svg { width: 100%; max-width: 104px; height: auto; }
+.slot .nm { font: 700 12px/1.4 var(--serif); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.slot .dt { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.slot.empty .st { border: 1.5px dashed var(--line); border-radius: 50%; aspect-ratio: 1; width: 78%; max-width: 92px; margin: 6px auto; color: var(--muted); font-size: 26px; font-weight: 300; }
+.empty-note { font-size: 14px; color: var(--muted); margin-top: 12px; }
+
+/* 國家 */
+.countries { display: grid; gap: 18px; }
+@media (min-width: 760px) { .countries { grid-template-columns: 1.4fr 1fr 1fr; } }
+.country { overflow: hidden; display: flex; flex-direction: column; text-decoration: none; transition: transform .2s, box-shadow .2s; }
+a.country:hover { transform: translateY(-3px); }
+.country .art { aspect-ratio: 5 / 2; position: relative; background: var(--sky1); }
+.country .art svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.country .body { padding: 20px 22px 22px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+.country .row { display: flex; align-items: center; gap: 12px; }
+.code { width: 40px; height: 40px; border-radius: 50%; background: var(--card-2); color: var(--forest); display: grid; place-items: center; font-size: 14px; font-weight: 500; letter-spacing: .04em; flex: none; }
+.country h3 { font-size: 22px; font-weight: 500; line-height: 1.2; }
+.country h3 small { font-size: 12px; color: var(--muted); margin-left: 8px; letter-spacing: .08em; font-weight: 400; }
+.country p { color: var(--muted); font-size: 14px; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 4px; }
+.tag { font-size: 13px; padding: 1px 11px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); }
+.tag.on { background: var(--forest); border-color: var(--forest); color: var(--cta-ink); }
+.country.ghost { background: transparent; border: 1.5px dashed var(--line); box-shadow: none; justify-content: center; text-align: center; min-height: 160px; }
+.country.ghost .body { align-items: center; justify-content: center; flex: none; }
+.country.ghost .code { background: transparent; border: 1px dashed var(--line); color: var(--muted); }
+.country.ghost h3, .country.ghost p { color: var(--muted); }
+.soon-note { margin-top: 14px; color: var(--muted); font-size: 14px; }
+
+/* 即將廢止・新圖案 */
+.soon { background: var(--deep); color: var(--deep-ink); border-radius: var(--radius-lg); padding: 30px 28px; position: relative; overflow: hidden; box-shadow: var(--shadow); }
+@media (min-width: 760px) { .soon { padding: 40px 44px; } }
+.soon .eyebrow { color: #E7C98A; }
+.soon h2 { font-size: clamp(24px, 3.2vw, 34px); font-weight: 500; margin: 6px 0 4px; }
+.soon .sub { opacity: .75; font-size: 14px; margin-bottom: 18px; }
+.soon ul { list-style: none; margin: 0; padding: 0; }
+.soon li { border-top: 1px solid rgba(234, 240, 236, .16); }
+.soon li a { display: grid; grid-template-columns: 5.4em 1fr auto; gap: 6px 16px; align-items: center; padding: 14px 4px; text-decoration: none; }
+.soon li a:hover { background: rgba(234, 240, 236, .06); }
+.badge { text-align: center; font-size: 12px; font-weight: 500; padding: 1px 10px; border-radius: 99px; letter-spacing: .04em; white-space: nowrap; }
+.badge.end { background: #E7C98A; color: #3A2A08; } .badge.new { background: #A9D0B6; color: #12281C; }
+.soon .nm b { display: block; font: 700 17px/1.4 var(--serif); }
+.soon .nm small { opacity: .72; font-size: 13px; }
+.soon .when { font-size: 14px; text-align: right; font-variant-numeric: tabular-nums; opacity: .9; }
+@media (max-width: 560px) { .soon li a { grid-template-columns: 5.4em 1fr; } .soon .when { grid-column: 2; text-align: left; } }
+.soon .none { opacity: .75; padding: 14px 0; border-top: 1px solid rgba(234, 240, 236, .16); }
+
+/* 廣告預留位置 */
+.ad { margin: 64px 0 0; min-height: 110px; border: 1.5px dashed var(--line); border-radius: var(--radius); display: grid; place-items: center;
+  color: var(--muted); font-size: 12px; letter-spacing: .16em; }
+.ad + section { padding-top: 64px; }
+
+/* 教學 */
+.guide { display: grid; gap: 18px; counter-reset: step; }
+@media (min-width: 760px) { .guide { grid-template-columns: repeat(3, 1fr); } }
+.step { padding: 26px 24px 28px; position: relative; }
+.step .no { width: 46px; height: 46px; border-radius: 50%; background: var(--card-2); color: var(--forest); display: grid; place-items: center; font-weight: 500; font-size: 18px; }
+.step .ico { position: absolute; right: 22px; top: 22px; width: 56px; height: 56px; color: var(--forest); opacity: .85; }
+.step h3 { font-size: 20px; font-weight: 500; margin: 16px 0 6px; }
+.step p { color: var(--muted); font-size: 15px; }
+.step .say { display: inline-block; margin-top: 10px; font: 700 15px var(--serif); color: var(--fg); background: var(--card-2); padding: 3px 12px; border-radius: 8px; }
+.more { margin-top: 18px; font-size: 14px; color: var(--muted); }
+
+/* 底部 */
+footer { margin-top: 88px; border-top: 1px solid var(--line); padding: 40px 0 56px; color: var(--muted); font-size: 13.5px; background: color-mix(in srgb, var(--card-2) 55%, transparent); }
+footer .wrap { display: grid; gap: 14px; }
+footer b { color: var(--fg); font-weight: 500; }
+footer a { color: var(--forest); }
+
+.fade { opacity: 0; transform: translateY(14px); transition: opacity .6s, transform .6s; }
+.fade.in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .fade { opacity: 1; transform: none; transition: none; } html { scroll-behavior: auto; } .ring .fg, .bar i { transition: none; } .btn { transition: none; } }
+
+/* ===== 內頁（地區頁、區域頁）共用 ===== */
+:root { --blossom: #EBC2BC; }
+@media (prefers-color-scheme: dark) { :root { --blossom: #8A6268; } }
+main.wrap { padding-bottom: 8px; }
+section { padding-top: 56px; }
+.crumbs { font-size: 14px; color: var(--muted); padding: 22px 0 14px; display: flex; flex-wrap: wrap; gap: 4px 8px; }
+.crumbs a { text-decoration: none; } .crumbs a:hover { color: var(--forest); text-decoration: underline; }
+.crumbs [aria-current] { color: var(--fg); }
+.banner { border-radius: var(--radius-lg); overflow: hidden; height: clamp(200px, 24vw, 280px); position: relative; box-shadow: var(--shadow); background: var(--sky1); }
+.banner svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.titlecard { position: relative; margin: -30px 14px 0; padding: 26px 22px 26px; display: grid; gap: 22px; }
+@media (min-width: 800px) { .titlecard { margin: -40px 40px 0; padding: 36px 40px; grid-template-columns: 1fr 300px; gap: 44px; align-items: center; } }
+.titlecard h1 { font-size: clamp(28px, 4vw, 44px); line-height: 1.2; font-weight: 500; margin: 8px 0 0; }
+.titlecard h1 small { font-size: .5em; color: var(--muted); font-weight: 400; margin-left: 8px; letter-spacing: .02em; white-space: nowrap; }
+.titlecard h1 .ja { font: 400 .42em var(--serif); color: var(--muted); margin-left: 10px; letter-spacing: .06em; }
+.intro { color: var(--muted); margin: 12px 0 20px; max-width: 34em; }
+.mini { border-left: 0; }
+@media (min-width: 800px) { .mini { border-left: 1px solid var(--line); padding-left: 40px; } }
+.mini .big { font-size: 15px; color: var(--muted); }
+.mini .big b { font-size: 40px; font-weight: 500; color: var(--forest); line-height: 1.1; font-variant-numeric: tabular-nums; }
+.mini .bar { margin: 12px 0 8px; height: 9px; }
+.mini p { font-size: 13.5px; color: var(--muted); }
+.sec-head { display: flex; flex-wrap: wrap; align-items: end; gap: 6px 16px; justify-content: space-between; }
+.sec-head > div { min-width: 0; }
+.sec-head h2 { font-size: clamp(22px, 3vw, 30px); }
+.sec-head .count { color: var(--muted); font-size: 14px; }
+
+/* 區格子 */
+.grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+@media (min-width: 640px) { .grid { grid-template-columns: repeat(3, 1fr); gap: 14px; } }
+@media (min-width: 960px) { .grid { grid-template-columns: repeat(4, 1fr); } }
+.ward { display: block; padding: 16px 18px 15px; text-decoration: none; transition: transform .2s, box-shadow .2s; position: relative; min-width: 0; }
+.ward:hover { transform: translateY(-3px); }
+.ward .zh { font-size: 20px; font-weight: 500; line-height: 1.3; display: flex; align-items: center; gap: 6px; }
+.ward .ja { font: 12px var(--serif); color: var(--muted); letter-spacing: .05em; }
+.ward .cnt { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; color: var(--muted); margin-top: 12px; font-variant-numeric: tabular-nums; }
+.ward .cnt b { font-size: 22px; font-weight: 500; color: var(--fg); }
+.ward .bar { height: 5px; margin-top: 8px; }
+.ward .tick { width: 18px; height: 18px; color: var(--green-ink); flex: none; }
+.ward.sm { padding: 12px 15px 12px; } .ward.sm .zh { font-size: 17px; } .ward.sm .cnt { margin-top: 8px; } .ward.sm .cnt b { font-size: 18px; }
+.more-row { margin-top: 18px; display: flex; justify-content: center; }
+.btn.small { padding: 9px 20px; font-size: 14px; }
+.sub-note { color: var(--muted); font-size: 14px; margin: -14px 0 22px; }
+
+/* 區域頁：篩選與列表 */
+.tabs { display: inline-flex; background: var(--card-2); border-radius: 99px; padding: 4px; gap: 2px; max-width: 100%; overflow-x: auto; }
+.tabs button { border: 0; background: transparent; padding: 7px 16px; border-radius: 99px; font: inherit; font-size: 14px; cursor: pointer; color: var(--muted); white-space: nowrap; }
+.tabs button[aria-pressed="true"] { background: var(--forest); color: var(--cta-ink); }
+.tabs b { font-weight: 500; font-variant-numeric: tabular-nums; margin-left: 5px; }
+.olist { list-style: none; padding: 0; margin: 18px 0 0; display: grid; gap: 10px; }
+.orow { display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: center; padding: 16px 20px; text-decoration: none; transition: transform .2s; }
+.orow:hover { transform: translateY(-2px); }
+.dotm { width: 14px; height: 14px; border-radius: 50%; flex: none; }
+.dotm.todo { background: var(--red); } .dotm.done { background: var(--green-ink); }
+.dotm.part { background: var(--card); border: 3px solid var(--red); }
+.orow .nm { font: 700 17px/1.45 var(--serif); letter-spacing: .02em; }
+.okt { font: 500 12px var(--font); color: var(--green-ink); background: color-mix(in srgb, var(--green-ink) 15%, transparent); padding: 1px 10px; border-radius: 99px; margin-left: 8px; white-space: nowrap; vertical-align: 2px; letter-spacing: .02em; }
+.orow .meta { font-size: 13px; color: var(--muted); }
+.warn { display: inline-block; margin-top: 4px; font-size: 12.5px; padding: 1px 10px; border-left: 3px solid var(--amber); background: color-mix(in srgb, var(--amber) 16%, transparent); }
+.orow .go { font-size: 14px; color: var(--forest); white-space: nowrap; }
+@media (max-width: 520px) { .orow { padding: 14px 16px; gap: 12px; } .orow .go { display: none; } }
+.olist li.ad { margin: 14px 0; min-height: 96px; }
+.empty { color: var(--muted); padding: 28px 0; text-align: center; }
+.chipline { display: flex; flex-wrap: wrap; gap: 10px; }
+.chipline a { text-decoration: none; padding: 7px 18px; border-radius: 99px; border: 1px solid var(--line); background: var(--card); font-size: 15px; transition: background .2s; }
+.chipline a:hover { background: var(--card-2); border-color: var(--forest); }
+.chipline a small { color: var(--muted); margin-left: 6px; font-size: 12.5px; }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="leaf" viewBox="0 0 40 40"><path d="M20 3C29 8 33 17 31 30 24 28 15 23 11 14 13 8 18 3 20 3Z" fill="var(--forest)" opacity=".55"/><path d="M20 3 20 33" stroke="var(--forest)" stroke-width=".9" opacity=".7" fill="none"/></symbol>
+    <filter id="rough" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" result="d"/>
+      <feTurbulence type="fractalNoise" baseFrequency=".35" numOctaves="3" seed="3" result="m"/>
+      <feColorMatrix in="m" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -3.2 2.55" result="mm"/>
+      <feComposite in="d" in2="mm" operator="in"/>
+    </filter>
+  </defs>
+</svg>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="home.html" aria-label="風景印地圖 首頁">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="var(--red)"><circle cx="20" cy="20" r="18" stroke-width="2.4"/><circle cx="20" cy="20" r="13.5" stroke-width="1"/></g><text x="20" y="27" text-anchor="middle" font-size="19" font-weight="700" fill="var(--red)" font-family="var(--serif)">〒</text></svg>
+      風景印地圖
+    </a>
+    <nav class="nav" aria-label="主選單">
+      <a href="home.html#progress">我的進度</a>
+      <a href="home.html#country">選擇國家</a>
+      <a href="home.html#guide">新手教學</a>
+      <a href="index_sty1.html">地圖</a>
+      <div class="lang" aria-label="語言"><span aria-current="true">中</span><span aria-disabled="true" title="準備中">日</span><span aria-disabled="true" title="準備中">EN</span></div>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <nav class="crumbs" aria-label="麵包屑"><a href="home.html">首頁</a><span>›</span><a href="home.html#country">日本</a><span>›</span><a href="region.html">東京都</a><span>›</span><span aria-current="page" id="crumbArea">台東區</span></nav>
+  <div class="banner" role="img" aria-label="插畫" id="banner"></div>
+
+  <div class="card titlecard">
+    <div>
+      <div class="eyebrow"><svg><use href="#leaf"/></svg><span id="eyebrow">Area</span></div>
+      <h1><span id="h1Name">台東區</span>的風景印郵局<small>（<span id="nOff">—</span> 間）</small></h1>
+      <p class="intro" id="intro"> </p>
+      <div class="btns"><a class="btn primary" href="index_sty1.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>
+        <span>在地圖上看<span id="btnName">台東區</span></span></a></div>
+    </div>
+    <div class="mini">
+      <div class="big">已收集 <b id="gotN">0</b> / <span id="allN">—</span> 間</div>
+      <div class="bar"><i id="topBar" data-w="0"></i></div>
+      <p id="topNote">我的收集進度</p>
+    </div>
+  </div>
+
+  <section id="listSec">
+    <div class="sec-head">
+      <div><div class="eyebrow"><svg><use href="#leaf"/></svg>Post offices</div><h2>郵局列表</h2></div>
+      <div class="tabs" role="toolbar" aria-label="篩選">
+        <button data-f="all" aria-pressed="true">全部<b id="tAll">0</b></button>
+        <button data-f="todo" aria-pressed="false">未收集<b id="tTodo">0</b></button>
+        <button data-f="done" aria-pressed="false">已收集<b id="tDone">0</b></button>
+      </div>
+    </div>
+    <ul class="olist" id="olist"></ul>
+  </section>
+
+  <section id="nearSec">
+    <div class="sec-head"><div><div class="eyebrow"><svg><use href="#leaf"/></svg>Nearby</div><h2>附近區域</h2></div></div>
+    <div class="chipline" id="near"></div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>本網站為個人製作</b>，與日本郵便株式會社及各國郵政單位無關，也不是官方網站。</p>
+    <p>資料來源：<a href="https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/" target="_blank" rel="noopener">日本郵便 風景印</a>（更新：<span id="fUpdated">—</span>）・座標：國土地理院 地址搜尋・地圖：OpenFreeMap © OpenStreetMap contributors</p>
+  </div>
+</footer>
+
+<script>
+"use strict";
+const STORE_KEY = "fukeiin.collected.v1";   // { [designId]: "YYYY-MM-DD" }，與地圖頁共用，格式不能改
+const SOON_DAYS = 45, MAP_URL = "index_sty1.html";
+const today = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; })();
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmtN = (n) => n.toLocaleString("en-US");
+
+// 地名：資料裡有幾個錯誤（規劃文件第 11 節），顯示時先修正；23 區翻成中文。正式做法是地名對照表。
+const AREA_FIX = { "東村": "東村山市", "武蔵村": "武蔵村山市", "羽村": "羽村市", "八丈島八丈町": "八丈町", "三宅島三宅村": "三宅村" };
+const cleanArea = (a) => AREA_FIX[a] || a.replace(/^西多摩郡/, "");
+const WARD_ORDER = ["千代田区", "中央区", "港区", "新宿区", "文京区", "台東区", "墨田区", "江東区", "品川区", "目黒区", "大田区", "世田谷区", "渋谷区", "中野区", "杉並区", "豊島区", "北区", "荒川区", "板橋区", "練馬区", "足立区", "葛飾区", "江戸川区"];
+const WARD_ZH = ["千代田區", "中央區", "港區", "新宿區", "文京區", "台東區", "墨田區", "江東區", "品川區", "目黑區", "大田區", "世田谷區", "澀谷區", "中野區", "杉並區", "豐島區", "北區", "荒川區", "板橋區", "練馬區", "足立區", "葛飾區", "江戶川區"];
+const WARD = Object.fromEntries(WARD_ORDER.map((w, i) => [w, WARD_ZH[i]]));
+const ISLANDS = new Set(["大島町", "利島村", "新島村", "神津島村", "三宅村", "御蔵島村", "八丈町", "青ヶ島村", "小笠原村"]);
+const groupOf = (a) => WARD[a] ? "ward" : ISLANDS.has(a) ? "island" : "tama";
+const zhArea = (a) => WARD[a] || a;
+const areaUrl = (a) => `area.html?area=${encodeURIComponent(a)}`;
+
+const daysUntil = (d) => d ? Math.round((new Date(d) - new Date(today)) / 864e5) : null;
+const currentDesigns = (o) => o.designs.filter((d) => !(d.endsOn && d.endsOn < today));
+const active = (o) => currentDesigns(o).length > 0;
+const md = (d) => { const [, m, dd] = d.split("-"); return `${+m}/${+dd}`; };
+function load() { try { return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch { return {}; } }
+function status(o, collected) {
+  const ds = currentDesigns(o), got = ds.filter((d) => collected[d.id]).length;
+  return { total: ds.length, got, done: ds.length > 0 && got === ds.length, partial: got > 0 && got < ds.length };
+}
+function soonInfo(o) {
+  let end = null, nw = null;
+  for (const d of currentDesigns(o)) {
+    const e = daysUntil(d.endsOn), s = daysUntil(d.startsOn);
+    if (e !== null && e >= 0 && e <= SOON_DAYS && (!end || e < end.days)) end = { days: e, date: d.endsOn };
+    if (s !== null && s >= -14 && s <= SOON_DAYS && (!nw || s < nw.days)) nw = { days: s, date: d.startsOn };
+  }
+  if (end) return { kind: "end", days: end.days, text: end.days === 0 ? "今天廢止" : `${md(end.date)} 廢止（剩 ${end.days} 天）` };
+  if (nw) return { kind: "new", days: nw.days, text: nw.days <= 0 ? `${md(nw.date)} 起使用新圖案` : `${md(nw.date)} 開始使用新圖案` };
+  return null;
+}
+async function loadData() {
+  const DATA = await (await fetch("data/tokyo.json")).json();
+  const offices = DATA.offices.filter(active).map((o) => ({ ...o, a: cleanArea(o.area) }));
+  const byArea = new Map();
+  for (const o of offices) { if (!byArea.has(o.a)) byArea.set(o.a, []); byArea.get(o.a).push(o); }
+  return { DATA, offices, byArea };
+}
+function animateBars() { requestAnimationFrame(() => requestAnimationFrame(() => document.querySelectorAll(".bar i[data-w]").forEach((i) => { i.style.width = i.dataset.w + "%"; }))); }
+
+/* ---------- 插畫（手繪 SVG，顏色走 CSS 變數，深色模式會跟著換） ---------- */
+const rng = (seed) => () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+function blocks(seed, x0, x1, B, hmin, hmax, wmin, wmax, skip) {
+  const r = rng(seed), out = []; let x = x0;
+  while (x < x1) {
+    const w = wmin + r() * (wmax - wmin), h = hmin + r() * (hmax - hmin);
+    if (!skip.some(([a, b]) => x + w > a && x < b)) out.push([x, B - h, w, h + 18]);
+    x += w + r() * 6;
+  }
+  return out;
+}
+const rects = (a, fill, op = 1) => `<g fill="${fill}" opacity="${op}">${a.map(([x, y, w, h]) => `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}"/>`).join("")}</g>`;
+function tower(cx, B, h, hw) {   // 東京鐵塔
+  const y1 = B - h * .4, y0 = B - h, w1 = hw * .26, xl = (y) => cx - hw + (hw - w1) * (B - y) / (B - y1), xr = (y) => 2 * cx - xl(y);
+  const ya = B - (B - y1) * .32, yb = B - (B - y1) * .68;
+  return `<g stroke="var(--tower)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M${cx - hw} ${B} L${cx - w1} ${y1} L${cx} ${y0} L${cx + w1} ${y1} L${cx + hw} ${B}" stroke-width="3.4"/>
+    <path d="M${xl(ya)} ${ya}H${xr(ya)}M${xl(yb)} ${yb}H${xr(yb)}M${xl(ya)} ${ya}L${xr(yb)} ${yb}M${xr(ya)} ${ya}L${xl(yb)} ${yb}" stroke-width="1.8"/>
+    <path d="M${cx} ${y0}V${y0 - 22}" stroke-width="2"/></g>
+    <g fill="var(--tower)"><rect x="${cx - w1 * .85}" y="${y1 - 7}" width="${w1 * 1.7}" height="7" rx="1.5"/><rect x="${cx - 5}" y="${y0 + (y1 - y0) * .34}" width="10" height="4.5" rx="1.5"/></g>`;
+}
+function skytree(cx, B, h) {      // 晴空塔
+  const hw = h * .04, p = (dx, y) => `${(cx + dx).toFixed(1)} ${(B - y).toFixed(1)}`;
+  return `<g fill="var(--skytree)"><path d="M${p(-hw, 0)} L${p(-hw * .28, h * .35)} L${p(-hw * .2, h * .62)} L${p(-hw * .14, h * .84)} L${p(0, h)} L${p(hw * .14, h * .84)} L${p(hw * .2, h * .62)} L${p(hw * .28, h * .35)} L${p(hw, 0)}Z"/>
+    <ellipse cx="${cx}" cy="${B - h * .66}" rx="${hw * .8}" ry="${hw * .36}"/><ellipse cx="${cx}" cy="${B - h * .53}" rx="${hw * .52}" ry="${hw * .26}"/>
+    <rect x="${cx - .8}" y="${B - h * 1.12}" width="1.6" height="${h * .13}"/></g>`;
+}
+function postbox(x, y, s) {       // 圓形郵筒
+  return `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-26 0V-50Q-26 -74 0 -74Q26 -74 26 -50V0Z" fill="var(--red)"/><rect x="-16" y="-52" width="32" height="5" rx="2.5" fill="#2A1512" opacity=".75"/>
+    <text x="0" y="-16" text-anchor="middle" font-size="20" font-weight="700" fill="#F7F4EA" font-family="var(--serif)">〒</text><rect x="-30" y="-2" width="60" height="7" rx="3" fill="var(--forest)"/></g>`;
+}
+function seal(cx, cy, r) {        // 風景印
+  return `<g transform="rotate(-9 ${cx} ${cy})" filter="url(#rough)" fill="var(--red)" stroke="var(--red)">
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke-width="2.6"/><circle cx="${cx}" cy="${cy}" r="${r * .62}" fill="none" stroke-width="1"/>
+    <text stroke="none" font-size="${r * .21}" font-weight="700" font-family="var(--serif)" letter-spacing="1.2"><textPath href="#bring" startOffset="2%">風景印地圖・FUKEIIN・</textPath></text>
+    <text stroke="none" x="${cx}" y="${cy + r * .26}" text-anchor="middle" font-size="${r * .58}" font-weight="700" font-family="var(--serif)">〒</text></g>
+    <path id="bring" d="M${cx} ${cy}m${-r * .74} 0a${r * .74} ${r * .74} 0 1 1 ${r * 1.48} 0a${r * .74} ${r * .74} 0 1 1 ${-r * 1.48} 0" fill="none"/>`;
+}
+const leafBranch = () => `<path d="M-10 34Q60 22 134 62" fill="none" stroke="var(--forest)" stroke-width="2" opacity=".7" stroke-linecap="round"/>
+  <g><use href="#leaf" x="20" y="6" width="32" height="32" transform="rotate(-70 36 22)"/><use href="#leaf" x="50" y="38" width="32" height="32" transform="rotate(35 66 54)"/><use href="#leaf" x="66" y="8" width="28" height="28" transform="rotate(-25 80 22)"/><use href="#leaf" x="98" y="52" width="30" height="30" transform="rotate(60 113 67)"/><use href="#leaf" x="92" y="22" width="26" height="26" transform="rotate(-50 105 35)"/></g>`;
+const defsArt = `<defs><linearGradient id="bsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sky1)"/><stop offset="1" style="stop-color:var(--sky2)"/></linearGradient>
+  <pattern id="bwin" width="11" height="13" patternUnits="userSpaceOnUse"><rect x="3.5" y="4" width="3.4" height="4.6" fill="#F7F4EA" opacity=".34"/></pattern></defs>`;
+const birds = (x, y) => `<g fill="none" stroke="var(--forest)" stroke-width="1.6" stroke-linecap="round" opacity=".6"><path d="M${x} ${y}q7-8 14 0q7-8 14 0"/><path d="M${x + 34} ${y + 28}q5-6 10 0q5-6 10 0"/><path d="M${x - 32} ${y + 36}q4-5 8 0q4-5 8 0"/></g>`;
+const hills = () => `<path d="M0 238Q300 214 620 238T1200 230V280H0Z" fill="var(--hill1)"/><path d="M0 264Q400 242 800 264T1200 258V280H0Z" fill="var(--forest)"/>`;
+
+// 全景天際線（東京都頁、其他區的 banner）
+function panorama() {
+  const B = 232, far = blocks(3, 0, 1210, B, 34, 92, 24, 44, []), near = blocks(8, 0, 1210, B, 22, 64, 26, 48, [[566, 636], [738, 782]]);
+  return `<svg viewBox="0 0 1200 280" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${defsArt}
+    <rect width="1200" height="280" fill="url(#bsky)"/>
+    <circle cx="910" cy="96" r="74" fill="none" stroke="var(--red)" stroke-width="1.2" opacity=".18"/><circle cx="910" cy="96" r="50" fill="var(--red)" opacity=".86"/>
+    ${birds(230, 70)}
+    <path d="M110 238 L330 82Q366 52 404 50Q442 52 478 82L700 238Z" fill="var(--fuji)"/>
+    <path d="M330 82Q366 52 404 50Q442 52 478 82L458 92 441 80 424 98 406 82 388 99 370 82 350 94Z" fill="var(--snow)"/>
+    <g fill="var(--snow)" opacity=".62"><rect x="190" y="150" width="170" height="8" rx="4"/><rect x="470" y="176" width="150" height="8" rx="4"/><rect x="40" y="188" width="130" height="8" rx="4"/><rect x="980" y="150" width="170" height="8" rx="4"/></g>
+    ${rects(far, "var(--far)", .85)}${skytree(760, B, 205)}${tower(600, B, 150, 26)}${rects(near, "var(--bld)")}${rects(near, "url(#bwin)")}
+    ${hills()}${postbox(170, 250, .62)}${seal(1085, 96, 36)}${leafBranch()}</svg>`;
+}
+
+// 淺草：雷門紅燈籠、五重塔、晴空塔、櫻花
+function asakusa() {
+  const B = 232, far = blocks(5, 0, 1210, B, 30, 80, 24, 44, []), near = blocks(12, 0, 1210, B, 20, 54, 26, 46, [[300, 640], [660, 730], [812, 868]]);
+  const r = rng(21), blossoms = (cx, cy, n, sp) => Array.from({ length: n }, () => `<circle cx="${(cx + (r() - .5) * sp * 2).toFixed(1)}" cy="${(cy + (r() - .5) * sp).toFixed(1)}" r="${(5 + r() * 6).toFixed(1)}" fill="var(--blossom)" opacity="${(.75 + r() * .25).toFixed(2)}"/>`).join("");
+  let pagoda = "", cx = 690;
+  for (let i = 0; i < 5; i++) {
+    const yb = B - i * 30, wb = 56 - i * 7;
+    pagoda += `<rect x="${cx - wb / 2}" y="${yb - 20}" width="${wb}" height="20" fill="var(--tower)"/><path d="M${cx - wb / 2 - 15} ${yb - 20}L${cx - wb / 2 + 2} ${yb - 34}H${cx + wb / 2 - 2}L${cx + wb / 2 + 15} ${yb - 20}Z" fill="var(--bld)"/>`;
+  }
+  pagoda += `<rect x="${cx - 1.4}" y="${B - 184}" width="2.8" height="32" fill="var(--bld)"/><circle cx="${cx}" cy="${B - 172}" r="3.4" fill="none" stroke="var(--bld)" stroke-width="1.6"/><rect x="${cx - 44}" y="${B - 2}" width="88" height="8" fill="var(--far)"/>`;
+  const gate = `<g>
+    <path d="M358 108Q380 86 410 80H530Q560 86 582 108Q470 96 358 108Z" fill="var(--bld)"/><rect x="408" y="108" width="124" height="30" fill="var(--tower)"/><g fill="#2A1512" opacity=".55"><rect x="428" y="114" width="5" height="20"/><rect x="468" y="114" width="5" height="20"/><rect x="508" y="114" width="5" height="20"/></g>
+    <path d="M326 150Q362 128 408 122H532Q578 128 614 150Q470 136 326 150Z" fill="var(--bld)"/>
+    <rect x="358" y="148" width="22" height="86" fill="var(--tower)"/><rect x="560" y="148" width="22" height="86" fill="var(--tower)"/><rect x="418" y="148" width="12" height="86" fill="var(--tower)" opacity=".9"/><rect x="510" y="148" width="12" height="86" fill="var(--tower)" opacity=".9"/>
+    <rect x="352" y="148" width="236" height="9" fill="var(--bld)"/><rect x="326" y="232" width="288" height="7" fill="var(--far)"/>
+    <line x1="470" y1="157" x2="470" y2="166" stroke="#2A1512" stroke-width="2"/>
+    <rect x="450" y="164" width="40" height="7" rx="2" fill="#2A1512"/><ellipse cx="470" cy="198" rx="31" ry="31" fill="var(--red)"/><path d="M441 190Q470 198 499 190M439 206Q470 214 501 206" stroke="#2A1512" stroke-width="1.4" fill="none" opacity=".5"/>
+    <rect x="450" y="226" width="40" height="7" rx="2" fill="#2A1512"/>
+    <text x="470" y="194" text-anchor="middle" font-size="14" font-weight="700" fill="#F7F4EA" font-family="var(--serif)">雷</text><text x="470" y="211" text-anchor="middle" font-size="14" font-weight="700" fill="#F7F4EA" font-family="var(--serif)">門</text></g>`;
+  return `<svg viewBox="0 0 1200 280" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${defsArt}
+    <rect width="1200" height="280" fill="url(#bsky)"/>
+    <circle cx="260" cy="92" r="70" fill="none" stroke="var(--red)" stroke-width="1.2" opacity=".18"/><circle cx="260" cy="92" r="46" fill="var(--red)" opacity=".86"/>
+    ${birds(130, 60)}
+    <g fill="var(--snow)" opacity=".62"><rect x="620" y="82" width="150" height="8" rx="4"/><rect x="110" y="168" width="150" height="8" rx="4"/><rect x="940" y="126" width="170" height="8" rx="4"/></g>
+    ${rects(far, "var(--far)", .85)}${skytree(850, B, 215)}${rects(near, "var(--bld)")}${rects(near, "url(#bwin)")}${pagoda}${gate}
+    ${hills()}
+    <path d="M1210 18Q1130 34 1050 78" fill="none" stroke="var(--forest)" stroke-width="2.4" opacity=".7" stroke-linecap="round"/>${blossoms(1100, 56, 16, 60)}
+    <path d="M-10 118Q40 104 100 120" fill="none" stroke="var(--forest)" stroke-width="2" opacity=".6" stroke-linecap="round"/>${blossoms(48, 110, 9, 36)}
+    ${seal(1110, 190, 34)}${postbox(180, 250, .6)}</svg>`;
+}
+
+const NEIGHBORS = {
+  "千代田区": ["中央区", "港区", "新宿区", "文京区", "台東区"], "中央区": ["千代田区", "港区", "台東区", "墨田区", "江東区"],
+  "港区": ["千代田区", "中央区", "新宿区", "渋谷区", "品川区"], "新宿区": ["千代田区", "港区", "文京区", "渋谷区", "中野区"],
+  "文京区": ["千代田区", "新宿区", "台東区", "豊島区", "北区"], "台東区": ["文京区", "墨田区", "荒川区", "千代田区", "中央区"],
+  "墨田区": ["台東区", "中央区", "江東区", "江戸川区", "葛飾区"], "江東区": ["中央区", "港区", "墨田区", "江戸川区", "品川区"],
+  "品川区": ["港区", "江東区", "目黒区", "大田区"], "目黒区": ["品川区", "世田谷区", "渋谷区", "大田区"],
+  "大田区": ["品川区", "目黒区", "世田谷区"], "世田谷区": ["大田区", "目黒区", "渋谷区", "杉並区"],
+  "渋谷区": ["新宿区", "港区", "目黒区", "世田谷区", "杉並区"], "中野区": ["新宿区", "渋谷区", "杉並区", "練馬区", "豊島区"],
+  "杉並区": ["中野区", "渋谷区", "世田谷区", "練馬区"], "豊島区": ["新宿区", "文京区", "北区", "板橋区", "練馬区"],
+  "北区": ["豊島区", "文京区", "荒川区", "足立区", "板橋区"], "荒川区": ["北区", "文京区", "台東区", "墨田区", "足立区"],
+  "板橋区": ["豊島区", "北区", "練馬区"], "練馬区": ["板橋区", "豊島区", "中野区", "杉並区"],
+  "足立区": ["北区", "荒川区", "葛飾区", "墨田区"], "葛飾区": ["足立区", "墨田区", "江戸川区"], "江戸川区": ["葛飾区", "墨田区", "江東区"],
+};
+const AD = `<li class="ad" aria-hidden="true">廣告・預留位置</li>`;
+let filter = "all";
+
+loadData().then(({ DATA, offices, byArea }) => {
+  const collected = load();
+  $("#fUpdated").textContent = DATA.updated;
+  const name = new URLSearchParams(location.search).get("area") || "台東区";
+  const list = (byArea.get(name) || []).slice().sort((a, b) => a.address.localeCompare(b.address, "ja"));
+  const zh = zhArea(name);
+  document.title = `${zh}的風景印郵局（${list.length} 間）｜風景印地圖`;
+  $("#crumbArea").textContent = $("#h1Name").textContent = $("#btnName").textContent = zh;
+  $("#eyebrow").textContent = WARD[name] ? "Special ward" : groupOf(name) === "island" ? "Island" : "City / Town";
+  if (!list.length) { $("#intro").textContent = "找不到這個區域，請回到東京都頁選擇。"; $("#listSec").hidden = $("#nearSec").hidden = true; return; }
+  $("#banner").innerHTML = name === "台東区" ? asakusa() : panorama();
+
+  const sts = list.map((o) => status(o, collected)), done = sts.filter((s) => s.done).length;
+  const nDesigns = sts.reduce((n, s) => n + s.total, 0);
+  const oldest = list.map((o) => ({ o, y: Math.min(...currentDesigns(o).map((d) => +d.start.slice(0, 4))) })).sort((a, b) => a.y - b.y)[0];
+  const soonN = list.filter((o) => soonInfo(o)).length;
+  $("#nOff").textContent = $("#allN").textContent = list.length;
+  $("#intro").textContent = `${zh}共有 ${list.length} 間郵局提供風景印（${nDesigns} 款）。最早開始使用的是${oldest.o.name}（${oldest.y} 年）${soonN ? `，另有 ${soonN} 間近期會換圖案或廢止，去之前先確認` : ""}。`;
+  $("#gotN").textContent = done;
+  $("#topBar").dataset.w = done / list.length * 100;
+  $("#topNote").textContent = done === list.length ? `${zh}全部集滿了` : done ? `還差 ${list.length - done} 間集滿${zh}` : `還沒有收集紀錄`;
+  $("#tAll").textContent = list.length; $("#tDone").textContent = done; $("#tTodo").textContent = list.length - done;
+
+  function row(o, st) {
+    const ds = currentDesigns(o), yr = Math.min(...ds.map((d) => +d.start.slice(0, 4))), s = soonInfo(o);
+    const tag = st.done ? `<span class="okt">✓ 已收集</span>` : st.partial ? `<span class="okt">已收集 ${st.got}/${st.total} 款</span>` : "";
+    const warn = s ? `<div><span class="warn">${s.kind === "end" ? "即將廢止" : "新圖案"}：${esc(s.text)}</span></div>` : "";
+    return `<li><a class="card orow" href="${MAP_URL}"><span class="dotm ${st.done ? "done" : st.partial ? "part" : "todo"}" aria-hidden="true"></span>
+      <span><span class="nm">${esc(o.name)}</span>${tag}<div class="meta">${esc(o.address)}・${yr} 年開始使用${o.approx ? "・位置為大約位置" : ""}</div>${warn}</span><span class="go">地圖 ›</span></a></li>`;
+  }
+  function draw() {
+    const rows = list.map((o, i) => ({ o, st: sts[i] })).filter(({ st }) => filter === "all" || (filter === "done" ? st.done : !st.done));
+    if (!rows.length) { $("#olist").innerHTML = `<li class="empty">${filter === "done" ? "還沒有已收集的郵局" : "全部都收集了 🎉"}</li>`; return; }
+    const html = rows.map(({ o, st }) => row(o, st));
+    if (html.length > 8) html.splice(8, 0, AD);   // 列表第 8 間後面
+    html.push(AD);                                 // 列表最後
+    $("#olist").innerHTML = html.join("");
+  }
+  draw();
+  document.querySelectorAll(".tabs button").forEach((b) => b.onclick = () => {
+    filter = b.dataset.f; document.querySelectorAll(".tabs button").forEach((x) => x.setAttribute("aria-pressed", x === b)); draw();
+  });
+
+  // 附近區域：23 區用相鄰表，其他用同一群的郵局數多的區域
+  const near = (NEIGHBORS[name] || [...byArea.keys()].filter((a) => a !== name && groupOf(a) === groupOf(name)).sort((a, b) => byArea.get(b).length - byArea.get(a).length).slice(0, 5)).filter((a) => byArea.has(a));
+  $("#near").innerHTML = near.map((a) => `<a href="${areaUrl(a)}">${esc(zhArea(a))}<small>${byArea.get(a).length} 間</small></a>`).join("");
+  animateBars();
+}).catch(() => { $("#intro").textContent = "資料載入失敗，請重新整理。"; });
+
+</script>
+</body>
+</html>

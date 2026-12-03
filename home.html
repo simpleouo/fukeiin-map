@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#EFEBDD">
+<title>風景印地圖｜日本郵局風景印的收集與地圖</title>
+<meta name="description" content="找出有風景印的郵局，一間一間蓋進旅行。目前收錄東京都的風景印郵局，附地圖與收集進度。">
+<style>
+/* 首頁（設計樣板）：奶茶和紙 × 北歐，偏綠。地圖頁見 index_sty1.html */
+:root {
+  --bg: #EFEBDD;          /* 微綠的亞麻米 */
+  --card: #FAF8F0;
+  --card-2: #E7E8D6;      /* 淡苔 */
+  --fg: #2A2B25;
+  --muted: #5A5C4F;       /* 次要文字要夠深，奶茶底上才讀得到 */
+  --line: rgba(42, 43, 37, .16);
+  --forest: #3E574B;      /* 主色：森林綠 */
+  --forest-d: #2C4237;
+  --cta: #3E574B; --cta-ink: #F7F4EA;
+  --sage: #A9B9A0;
+  --wood: #C89E69;
+  --deep: #1F3B4D;        /* 深海藍：即將廢止 */
+  --deep-ink: #EAF0EC;
+  --red: #B7372E;         /* 朱：只用在印章和未收集 */
+  --amber: #C48A2C;
+  --green-ink: #3F5E3A;   /* 已收集印章 */
+  /* 插畫 */
+  --sky1: #DCE5D3; --sky2: #F6EBD3; --fuji: #9FB2A6; --snow: #FAF6EA; --far: #C3CBB6; --bld: #5B7567;
+  --hill1: #8EA689; --tower: #C4503E; --skytree: #36525F;
+  --radius: 16px; --radius-lg: 28px;
+  --shadow: 0 1px 2px rgba(42, 43, 37, .06), 0 8px 28px rgba(42, 43, 37, .08);
+  --font: -apple-system, BlinkMacSystemFont, "PingFang TC", "Hiragino Sans", "Noto Sans TC", "Noto Sans JP", "Microsoft JhengHei", sans-serif;
+  --serif: "Hiragino Mincho ProN", "Hiragino Mincho Pro", "Noto Serif TC", "Noto Serif JP", "Noto Serif CJK TC", "Songti TC", "Yu Mincho", serif;
+  --safe-l: env(safe-area-inset-left, 0px); --safe-r: env(safe-area-inset-right, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #1B221E; --card: #232C27; --card-2: #2B362F; --fg: #ECE8DA; --muted: #B3B8A6; --line: rgba(236, 232, 218, .2);
+    --forest: #9CC4AB; --forest-d: #7FAE90; --cta: #6E9B82; --cta-ink: #11201A; --sage: #51695A; --deep: #17303F; --deep-ink: #E6EEEA;
+    --red: #E5675C; --amber: #E1A94A; --green-ink: #9DC48F;
+    --sky1: #22302A; --sky2: #3A392D; --fuji: #46594F; --snow: #CFCFBD; --far: #2F3D35; --bld: #3A4F43; --hill1: #3F5A4A; --tower: #D4705D; --skytree: #6C8E9C;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 28px rgba(0, 0, 0, .35); color-scheme: dark; }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.75 var(--font); -webkit-text-size-adjust: 100%; }
+/* 和紙紋：貼在最底層，不用混合模式，捲動不吃效能 */
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .3;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='.03 .35' numOctaves='4' seed='4'/><feColorMatrix values='0 0 0 0 .42  0 0 0 0 .42  0 0 0 0 .32  0 0 0 1.1 -.42'/></filter><rect width='300' height='300' filter='url(%23f)'/></svg>"); }
+@media (prefers-color-scheme: dark) { body::before { opacity: .07; } }
+a { color: inherit; }
+h1, h2, h3, p { margin: 0; }
+.wrap { max-width: 1160px; margin: 0 auto; padding: 0 max(20px, var(--safe-r)) 0 max(20px, var(--safe-l)); }
+:focus-visible { outline: 2px solid var(--forest); outline-offset: 3px; border-radius: 4px; }
+
+/* 頂部列 */
+.top { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+.top .wrap { display: flex; align-items: center; gap: 16px; height: 60px; }
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 500; letter-spacing: .06em; font-size: 17px; }
+.brand svg { width: 34px; height: 34px; flex: none; }
+.nav { margin-left: auto; display: flex; align-items: center; gap: 4px; font-size: 14px; }
+.nav a { text-decoration: none; padding: 6px 12px; border-radius: 999px; color: var(--muted); }
+.nav a:hover { background: var(--card-2); color: var(--fg); }
+.lang { display: flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; margin-left: 8px; }
+.lang span { padding: 3px 11px; font-size: 13px; color: var(--muted); }
+.lang span[aria-current] { background: var(--forest); color: var(--cta-ink); }
+.lang span[aria-disabled] { opacity: .55; }
+@media (max-width: 640px) { .nav a { display: none; } .nav { margin-left: auto; } }
+
+/* Hero */
+.hero { display: grid; gap: 28px; padding: 28px 0 8px; align-items: center; }
+@media (min-width: 880px) { .hero { grid-template-columns: 1fr 1.18fr; gap: 48px; padding: 48px 0 16px; } }
+.hero-art { order: -1; border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow); aspect-ratio: 16 / 11; position: relative; background: var(--sky1); }
+@media (min-width: 880px) { .hero-art { order: 0; aspect-ratio: 5 / 4; } }
+.hero-art svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.eyebrow { font-size: 11px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; color: var(--forest); display: flex; align-items: center; gap: 8px; }
+.eyebrow svg { width: 22px; height: 22px; }
+.display { font-size: clamp(44px, 7vw, 76px); line-height: 1.1; font-weight: 500; letter-spacing: -.015em; margin: 10px 0 14px; }
+.display small { display: block; font: 400 clamp(15px, 2vw, 18px)/1.6 var(--font); letter-spacing: .04em; color: var(--muted); margin-top: 10px; }
+.lead { color: var(--fg); max-width: 30em; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 24px; }
+.chip { display: inline-flex; align-items: center; gap: 7px; background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 4px 14px; font-size: 14px; }
+.chip b { font-weight: 500; color: var(--forest); font-variant-numeric: tabular-nums; }
+.btns { display: flex; flex-wrap: wrap; gap: 12px; }
+.btn { display: inline-flex; align-items: center; gap: 9px; border-radius: 999px; padding: 14px 26px; font-weight: 500; font-size: 15px; letter-spacing: .04em;
+  text-decoration: none; border: 1px solid transparent; cursor: pointer; transition: transform .15s, box-shadow .15s; }
+.btn svg { width: 20px; height: 20px; flex: none; }
+.btn.primary { background: var(--cta); color: var(--cta-ink); box-shadow: var(--shadow); }
+.btn.primary:hover { transform: translateY(-1px); }
+.btn.outline { color: var(--forest); border-color: var(--forest); background: transparent; }
+.btn.outline:hover { background: var(--card-2); }
+
+/* 區塊 */
+section { padding: 72px 0 0; }
+.sec-head { margin-bottom: 26px; }
+.sec-head h2 { font-size: clamp(26px, 3.6vw, 38px); line-height: 1.25; font-weight: 500; margin-top: 8px; }
+.sec-head p { color: var(--muted); margin-top: 6px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+
+/* 收集進度 */
+.progress { display: grid; gap: 28px; padding: 28px; }
+@media (min-width: 760px) { .progress { grid-template-columns: 220px 1fr; padding: 36px; gap: 40px; align-items: center; } }
+.ring { position: relative; width: 190px; height: 190px; margin: 0 auto; }
+.ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring .bg { stroke: var(--card-2); } .ring .fg { stroke: var(--forest); stroke-linecap: round; transition: stroke-dashoffset 1s cubic-bezier(.2, .7, .2, 1); }
+.ring .num { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+.ring .num b { font-size: 44px; line-height: 1; font-weight: 500; color: var(--forest); font-variant-numeric: tabular-nums; }
+.ring .num span { font-size: 13px; color: var(--muted); margin-top: 6px; }
+.prog-info h3 { font-size: 20px; font-weight: 500; line-height: 1.4; }
+.prog-info h3 b { font-size: 32px; color: var(--forest); font-weight: 500; font-variant-numeric: tabular-nums; }
+.prog-info .sub { color: var(--muted); font-size: 14px; margin-top: 2px; }
+.bars { display: grid; gap: 12px; margin: 20px 0 24px; }
+.bar-row { display: grid; grid-template-columns: 6.5em 1fr auto; gap: 12px; align-items: center; font-size: 14px; }
+.bar { height: 8px; background: var(--card-2); border-radius: 99px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--forest); border-radius: 99px; width: 0; transition: width 1s cubic-bezier(.2, .7, .2, 1); }
+.bar-row span:last-child { color: var(--muted); font-variant-numeric: tabular-nums; }
+.stamps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+@media (max-width: 560px) { .stamps { grid-template-columns: repeat(2, 1fr); gap: 14px 10px; } }
+.slot { text-align: center; min-width: 0; }
+.slot .st { aspect-ratio: 1; display: grid; place-items: center; color: var(--green-ink); }
+.slot .st svg { width: 100%; max-width: 104px; height: auto; }
+.slot .nm { font: 700 12px/1.4 var(--serif); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.slot .dt { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.slot.empty .st { border: 1.5px dashed var(--line); border-radius: 50%; aspect-ratio: 1; width: 78%; max-width: 92px; margin: 6px auto; color: var(--muted); font-size: 26px; font-weight: 300; }
+.empty-note { font-size: 14px; color: var(--muted); margin-top: 12px; }
+
+/* 國家 */
+.countries { display: grid; gap: 18px; }
+@media (min-width: 760px) { .countries { grid-template-columns: 1.4fr 1fr 1fr; } }
+.country { overflow: hidden; display: flex; flex-direction: column; text-decoration: none; transition: transform .2s, box-shadow .2s; }
+a.country:hover { transform: translateY(-3px); }
+.country .art { aspect-ratio: 5 / 2; position: relative; background: var(--sky1); }
+.country .art svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.country .body { padding: 20px 22px 22px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+.country .row { display: flex; align-items: center; gap: 12px; }
+.code { width: 40px; height: 40px; border-radius: 50%; background: var(--card-2); color: var(--forest); display: grid; place-items: center; font-size: 14px; font-weight: 500; letter-spacing: .04em; flex: none; }
+.country h3 { font-size: 22px; font-weight: 500; line-height: 1.2; }
+.country h3 small { font-size: 12px; color: var(--muted); margin-left: 8px; letter-spacing: .08em; font-weight: 400; }
+.country p { color: var(--muted); font-size: 14px; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 4px; }
+.tag { font-size: 13px; padding: 1px 11px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); }
+.tag.on { background: var(--forest); border-color: var(--forest); color: var(--cta-ink); }
+.country.ghost { background: transparent; border: 1.5px dashed var(--line); box-shadow: none; justify-content: center; text-align: center; min-height: 160px; }
+.country.ghost .body { align-items: center; justify-content: center; flex: none; }
+.country.ghost .code { background: transparent; border: 1px dashed var(--line); color: var(--muted); }
+.country.ghost h3, .country.ghost p { color: var(--muted); }
+.soon-note { margin-top: 14px; color: var(--muted); font-size: 14px; }
+
+/* 即將廢止・新圖案 */
+.soon { background: var(--deep); color: var(--deep-ink); border-radius: var(--radius-lg); padding: 30px 28px; position: relative; overflow: hidden; box-shadow: var(--shadow); }
+@media (min-width: 760px) { .soon { padding: 40px 44px; } }
+.soon .eyebrow { color: #E7C98A; }
+.soon h2 { font-size: clamp(24px, 3.2vw, 34px); font-weight: 500; margin: 6px 0 4px; }
+.soon .sub { opacity: .75; font-size: 14px; margin-bottom: 18px; }
+.soon ul { list-style: none; margin: 0; padding: 0; }
+.soon li { border-top: 1px solid rgba(234, 240, 236, .16); }
+.soon li a { display: grid; grid-template-columns: 5.4em 1fr auto; gap: 6px 16px; align-items: center; padding: 14px 4px; text-decoration: none; }
+.soon li a:hover { background: rgba(234, 240, 236, .06); }
+.badge { text-align: center; font-size: 12px; font-weight: 500; padding: 1px 10px; border-radius: 99px; letter-spacing: .04em; white-space: nowrap; }
+.badge.end { background: #E7C98A; color: #3A2A08; } .badge.new { background: #A9D0B6; color: #12281C; }
+.soon .nm b { display: block; font: 700 17px/1.4 var(--serif); }
+.soon .nm small { opacity: .72; font-size: 13px; }
+.soon .when { font-size: 14px; text-align: right; font-variant-numeric: tabular-nums; opacity: .9; }
+@media (max-width: 560px) { .soon li a { grid-template-columns: 5.4em 1fr; } .soon .when { grid-column: 2; text-align: left; } }
+.soon .none { opacity: .75; padding: 14px 0; border-top: 1px solid rgba(234, 240, 236, .16); }
+
+/* 廣告預留位置 */
+.ad { margin: 64px 0 0; min-height: 110px; border: 1.5px dashed var(--line); border-radius: var(--radius); display: grid; place-items: center;
+  color: var(--muted); font-size: 12px; letter-spacing: .16em; }
+.ad + section { padding-top: 64px; }
+
+/* 教學 */
+.guide { display: grid; gap: 18px; counter-reset: step; }
+@media (min-width: 760px) { .guide { grid-template-columns: repeat(3, 1fr); } }
+.step { padding: 26px 24px 28px; position: relative; }
+.step .no { width: 46px; height: 46px; border-radius: 50%; background: var(--card-2); color: var(--forest); display: grid; place-items: center; font-weight: 500; font-size: 18px; }
+.step .ico { position: absolute; right: 22px; top: 22px; width: 56px; height: 56px; color: var(--forest); opacity: .85; }
+.step h3 { font-size: 20px; font-weight: 500; margin: 16px 0 6px; }
+.step p { color: var(--muted); font-size: 15px; }
+.step .say { display: inline-block; margin-top: 10px; font: 700 15px var(--serif); color: var(--fg); background: var(--card-2); padding: 3px 12px; border-radius: 8px; }
+.more { margin-top: 18px; font-size: 14px; color: var(--muted); }
+
+/* 底部 */
+footer { margin-top: 88px; border-top: 1px solid var(--line); padding: 40px 0 56px; color: var(--muted); font-size: 13.5px; background: color-mix(in srgb, var(--card-2) 55%, transparent); }
+footer .wrap { display: grid; gap: 14px; }
+footer b { color: var(--fg); font-weight: 500; }
+footer a { color: var(--forest); }
+
+.fade { opacity: 0; transform: translateY(14px); transition: opacity .6s, transform .6s; }
+.fade.in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .fade { opacity: 1; transform: none; transition: none; } html { scroll-behavior: auto; } .ring .fg, .bar i { transition: none; } .btn { transition: none; } }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="leaf" viewBox="0 0 40 40"><path d="M20 3C29 8 33 17 31 30 24 28 15 23 11 14 13 8 18 3 20 3Z" fill="var(--forest)" opacity=".55"/><path d="M20 3 20 33" stroke="var(--forest)" stroke-width=".9" opacity=".7" fill="none"/></symbol>
+    <filter id="rough" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" result="d"/>
+      <feTurbulence type="fractalNoise" baseFrequency=".35" numOctaves="3" seed="3" result="m"/>
+      <feColorMatrix in="m" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -3.2 2.55" result="mm"/>
+      <feComposite in="d" in2="mm" operator="in"/>
+    </filter>
+  </defs>
+</svg>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="home.html" aria-label="風景印地圖 首頁">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="var(--red)"><circle cx="20" cy="20" r="18" stroke-width="2.4"/><circle cx="20" cy="20" r="13.5" stroke-width="1"/></g><text x="20" y="27" text-anchor="middle" font-size="19" font-weight="700" fill="var(--red)" font-family="var(--serif)">〒</text></svg>
+      風景印地圖
+    </a>
+    <nav class="nav" aria-label="主選單">
+      <a href="#progress">我的進度</a>
+      <a href="#country">選擇國家</a>
+      <a href="#guide">新手教學</a>
+      <a href="index_sty1.html">地圖</a>
+      <div class="lang" aria-label="語言"><span aria-current="true">中</span><span aria-disabled="true" title="準備中">日</span><span aria-disabled="true" title="準備中">EN</span></div>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- Hero：左文字、右插畫 -->
+  <div class="hero">
+    <div class="hero-text">
+      <div class="eyebrow"><svg><use href="#leaf"/></svg>Fukeiin Map</div>
+      <h1 class="display">風景印地圖<small>把各地郵局的風景印，一間一間蓋進旅行</small></h1>
+      <p class="lead">出發前先看哪些郵局有風景印，走在路上一鍵找附近，蓋完就記下來。</p>
+      <div class="chips" id="heroChips" aria-live="polite">
+        <span class="chip"><b id="cOffices">—</b> 間郵局</span>
+        <span class="chip"><b id="cDesigns">—</b> 款風景印</span>
+        <span class="chip">資料更新 <b id="cUpdated">—</b></span>
+      </div>
+      <div class="btns">
+        <a class="btn primary" href="index_sty1.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>
+          打開地圖・找附近的郵局</a>
+        <a class="btn outline" href="#progress">看我的收集進度</a>
+      </div>
+    </div>
+
+    <div class="hero-art" role="img" aria-label="插畫：富士山、東京鐵塔、晴空塔、郵筒與風景印">
+      <svg viewBox="0 0 600 480" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sky1)"/><stop offset="1" style="stop-color:var(--sky2)"/></linearGradient>
+          <pattern id="win" width="11" height="13" patternUnits="userSpaceOnUse"><rect x="3.5" y="4" width="3.4" height="4.6" fill="#F7F4EA" opacity=".34"/></pattern>
+          <path id="ring" d="M545 115m-31 0a31 31 0 1 1 62 0a31 31 0 1 1-62 0"/>
+        </defs>
+        <rect width="600" height="480" fill="url(#sky)"/>
+        <!-- 太陽與鳥 -->
+        <circle cx="395" cy="118" r="92" fill="none" stroke="var(--red)" stroke-width="1.2" opacity=".18"/>
+        <circle cx="395" cy="118" r="62" fill="var(--red)" opacity=".86"/>
+        <g fill="none" stroke="var(--forest)" stroke-width="1.6" stroke-linecap="round" opacity=".6"><path d="M236 84q7-8 14 0q7-8 14 0"/><path d="M270 112q5-6 10 0q5-6 10 0"/><path d="M205 120q4-5 8 0q4-5 8 0"/></g>
+        <!-- 富士山 -->
+        <path d="M-40 345 150 192Q176 160 212 158Q248 160 272 192L480 345Z" fill="var(--fuji)"/>
+        <path d="M150 192Q176 160 212 158Q248 160 272 192L250 203 233 190 216 207 199 192 181 206 166 195Z" fill="var(--snow)"/>
+        <!-- 霞 -->
+        <g fill="var(--snow)" opacity=".62"><rect x="40" y="226" width="150" height="9" rx="4.5"/><rect x="238" y="256" width="130" height="8" rx="4"/><rect x="-10" y="272" width="110" height="8" rx="4"/><rect x="420" y="214" width="150" height="8" rx="4"/></g>
+        <!-- 遠景樓群 -->
+        <g fill="var(--far)" opacity=".85"><rect x="30" y="298" width="36" height="100"/><rect x="80" y="278" width="30" height="120"/><rect x="120" y="312" width="40" height="86"/><rect x="200" y="290" width="34" height="108"/><rect x="236" y="318" width="30" height="80"/><rect x="330" y="302" width="40" height="96"/><rect x="374" y="278" width="30" height="120"/><rect x="420" y="314" width="36" height="84"/><rect x="500" y="288" width="34" height="110"/><rect x="544" y="268" width="40" height="130"/><rect x="584" y="308" width="30" height="90"/></g>
+        <!-- 晴空塔 -->
+        <g fill="var(--skytree)"><path d="M457 398 465 262 467 196 469 126 470 74 471 126 473 196 475 262 483 398Z"/><ellipse cx="470" cy="206" rx="10" ry="4.5"/><ellipse cx="470" cy="166" rx="6.5" ry="3.2"/><rect x="469.2" y="40" width="1.6" height="36"/></g>
+        <!-- 東京鐵塔 -->
+        <g stroke="var(--tower)" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M266 398 294 238 300 152 306 238 334 398" stroke-width="4"/><path d="M285 300H315M277 345H323M285 300 323 345M315 300 277 345" stroke-width="2"/><path d="M300 152V118" stroke-width="2.2"/></g>
+        <g fill="var(--tower)"><rect x="288" y="236" width="24" height="8" rx="1.5"/><rect x="294" y="202" width="12" height="5" rx="1.5"/></g>
+        <!-- 近景樓群 -->
+        <g fill="var(--bld)"><rect x="14" y="320" width="40" height="80"/><rect x="58" y="286" width="30" height="114"/><rect x="92" y="334" width="44" height="66"/><rect x="140" y="302" width="26" height="98"/><rect x="172" y="342" width="38" height="58"/><rect x="350" y="328" width="34" height="72"/><rect x="390" y="294" width="44" height="106"/><rect x="438" y="340" width="20" height="60"/><rect x="494" y="306" width="38" height="94"/><rect x="536" y="276" width="30" height="124"/><rect x="570" y="332" width="40" height="68"/></g>
+        <g fill="url(#win)"><rect x="14" y="320" width="40" height="80"/><rect x="58" y="286" width="30" height="114"/><rect x="92" y="334" width="44" height="66"/><rect x="140" y="302" width="26" height="98"/><rect x="172" y="342" width="38" height="58"/><rect x="350" y="328" width="34" height="72"/><rect x="390" y="294" width="44" height="106"/><rect x="494" y="306" width="38" height="94"/><rect x="536" y="276" width="30" height="124"/><rect x="570" y="332" width="40" height="68"/></g>
+        <!-- 丘陵 -->
+        <path d="M0 410Q130 378 262 406T600 398V480H0Z" fill="var(--hill1)"/>
+        <path d="M0 454Q160 424 330 450T600 438V480H0Z" fill="var(--forest)"/>
+        <!-- 圓形郵筒 -->
+        <g>
+          <path d="M92 448V398Q92 374 118 374Q144 374 144 398V448Z" fill="var(--red)"/>
+          <rect x="102" y="396" width="32" height="5" rx="2.5" fill="#2A1512" opacity=".75"/>
+          <text x="118" y="430" text-anchor="middle" font-size="20" font-weight="700" fill="#F7F4EA" font-family="var(--serif)">〒</text>
+          <rect x="88" y="446" width="60" height="7" rx="3" fill="var(--forest)"/>
+        </g>
+        <!-- 風景印 -->
+        <g transform="rotate(-9 545 115)" filter="url(#rough)" fill="var(--red)" stroke="var(--red)">
+          <circle cx="545" cy="115" r="42" fill="none" stroke-width="3"/><circle cx="545" cy="115" r="26" fill="none" stroke-width="1.1"/>
+          <text stroke="none" font-size="9" font-weight="700" font-family="var(--serif)" letter-spacing="1.5"><textPath href="#ring" startOffset="2%">風景印地圖・FUKEIIN・</textPath></text>
+          <text stroke="none" x="545" y="123" text-anchor="middle" font-size="24" font-weight="700" font-family="var(--serif)">〒</text>
+        </g>
+        <!-- 枝葉 -->
+        <path d="M-10 44Q50 34 112 70" fill="none" stroke="var(--forest)" stroke-width="2" opacity=".7" stroke-linecap="round"/>
+        <g><use href="#leaf" x="18" y="14" width="30" height="30" transform="rotate(-70 33 29)"/><use href="#leaf" x="46" y="44" width="30" height="30" transform="rotate(35 61 59)"/><use href="#leaf" x="60" y="18" width="26" height="26" transform="rotate(-25 73 31)"/><use href="#leaf" x="92" y="58" width="28" height="28" transform="rotate(60 106 72)"/><use href="#leaf" x="88" y="30" width="24" height="24" transform="rotate(-50 100 42)"/></g>
+      </svg>
+    </div>
+  </div>
+
+  <!-- 我的收集進度 -->
+  <section id="progress" class="fade">
+    <div class="sec-head">
+      <div class="eyebrow"><svg><use href="#leaf"/></svg>My collection</div>
+      <h2>我的收集進度</h2>
+      <p>紀錄存在這支手機的瀏覽器裡，不會上傳。</p>
+    </div>
+    <div class="card progress">
+      <div class="ring" role="img" id="ringLabel">
+        <svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="52" fill="none" stroke-width="9"/><circle class="fg" id="ringFg" cx="60" cy="60" r="52" fill="none" stroke-width="9" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg>
+        <div class="num"><b id="ringPct">0%</b><span>完成度</span></div>
+      </div>
+      <div class="prog-info">
+        <h3>已收集 <b id="gotN">0</b> 款<span style="color:var(--muted)"> ／ 共 <span id="allN">—</span> 款</span></h3>
+        <p class="sub" id="progSub"> </p>
+        <div class="bars" id="bars"></div>
+        <div class="stamps" id="stamps" aria-label="最近蓋的印章"></div>
+        <p class="empty-note" id="emptyNote" hidden>還沒有收集紀錄。到地圖上選一間郵局，蓋完後按「已收集」，印章就會出現在這裡。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 選擇國家 -->
+  <section id="country" class="fade">
+    <div class="sec-head">
+      <div class="eyebrow"><svg><use href="#leaf"/></svg>Countries</div>
+      <h2>選擇國家</h2>
+    </div>
+    <div class="countries">
+      <a class="card country" href="index_sty1.html">
+        <div class="art" aria-hidden="true">
+          <svg viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice">
+            <defs><linearGradient id="sky2g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sky1)"/><stop offset="1" style="stop-color:var(--sky2)"/></linearGradient></defs>
+            <rect width="400" height="160" fill="url(#sky2g)"/>
+            <circle cx="300" cy="62" r="30" fill="var(--red)" opacity=".86"/>
+            <path d="M-20 160 92 78Q118 52 142 50Q166 52 192 78L320 160Z" fill="var(--fuji)"/>
+            <path d="M92 78Q118 52 142 50Q166 52 192 78L176 86 164 77 150 90 136 78 122 89 110 80Z" fill="var(--snow)"/>
+            <path d="M0 126Q100 104 200 128T400 118V160H0Z" fill="var(--hill1)"/>
+            <path d="M0 148Q120 128 250 148T400 140V160H0Z" fill="var(--forest)"/>
+            <g fill="var(--snow)" opacity=".6"><rect x="30" y="98" width="86" height="6" rx="3"/><rect x="220" y="96" width="90" height="6" rx="3"/></g>
+          </svg>
+        </div>
+        <div class="body">
+          <div class="row"><span class="code">JP</span><h3>日本<small>JAPAN</small></h3></div>
+          <p id="jpSub">—</p>
+          <div class="tags"><span class="tag on">東京都</span><span class="tag">北海道・東北</span><span class="tag">中部</span><span class="tag">近畿</span><span class="tag">九州・沖繩</span></div>
+        </div>
+      </a>
+      <div class="card country ghost"><div class="body"><span class="code">KR</span><h3>韓國</h3><p>準備中</p></div></div>
+      <div class="card country ghost"><div class="body"><span class="code">TW</span><h3>台灣</h3><p>準備中</p></div></div>
+    </div>
+    <p class="soon-note">還沒有資料的國家和地區，之後會陸續加入。</p>
+  </section>
+
+  <!-- 即將廢止・新圖案 -->
+  <section class="fade">
+    <div class="soon" id="soonBox">
+      <div class="eyebrow"><svg style="color:#E7C98A"><use href="#leaf"/></svg>Changes</div>
+      <h2>即將廢止・新圖案</h2>
+      <p class="sub">去蓋之前先確認，圖案可能就要換了。</p>
+      <ul id="soonList"></ul>
+    </div>
+  </section>
+
+  <div class="ad" aria-hidden="true">廣告・預留位置</div>
+
+  <!-- 新手教學 -->
+  <section id="guide" class="fade">
+    <div class="sec-head">
+      <div class="eyebrow"><svg><use href="#leaf"/></svg>Guide</div>
+      <h2>新手教學</h2>
+      <p>第一次蓋風景印，三步就夠。</p>
+    </div>
+    <div class="guide">
+      <article class="card step">
+        <svg class="ico" viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M28 50S12 34 12 22a16 16 0 0 1 32 0c0 12-16 28-16 28Z"/><circle cx="28" cy="22" r="6"/></svg>
+        <div class="no">1</div>
+        <h3>找到有風景印的郵局</h3>
+        <p>用地圖看附近哪些郵局有風景印。出發前先查營業時間，風景印通常只在營業時間內的窗口蓋。</p>
+      </article>
+      <article class="card step">
+        <svg class="ico" viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 12h36a4 4 0 0 1 4 4v18a4 4 0 0 1-4 4H26l-10 9v-9h-6a4 4 0 0 1-4-4V16a4 4 0 0 1 4-4Z"/><path d="M18 22h20M18 29h12"/></svg>
+        <div class="no">2</div>
+        <h3>在窗口開口說</h3>
+        <p>帶著要蓋的明信片或紙，遞給窗口人員，說一句：</p>
+        <span class="say">風景印をお願いします</span>
+      </article>
+      <article class="card step">
+        <svg class="ico" viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="28" cy="26" r="17"/><circle cx="28" cy="26" r="11"/><path d="M14 48h28"/><path d="M21 26l5 5 9-10"/></svg>
+        <div class="no">3</div>
+        <h3>回來記錄</h3>
+        <p>蓋完在地圖上按「已收集」，進度和印章會留在這支手機，隨時回來看。</p>
+      </article>
+    </div>
+    <p class="more">更多文章：窗口日文會話、郵寄押印的申請方式（準備中）</p>
+  </section>
+
+  <div class="ad" aria-hidden="true">廣告・預留位置</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>本網站為個人製作</b>，與日本郵便株式會社及各國郵政單位無關，也不是官方網站。</p>
+    <p>資料來源：<a href="https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/" target="_blank" rel="noopener">日本郵便 風景印</a>（更新：<span id="fUpdated">—</span>）・座標：國土地理院 地址搜尋・地圖：OpenFreeMap © OpenStreetMap contributors</p>
+  </div>
+</footer>
+
+<script>
+"use strict";
+const STORE_KEY = "fukeiin.collected.v1";   // { [designId]: "YYYY-MM-DD" }，與地圖頁共用，格式不能改
+const SOON_DAYS = 45, MAP_URL = "index_sty1.html";
+const today = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; })();
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmtN = (n) => n.toLocaleString("en-US");
+
+// 地名：資料裡有幾個錯誤（規劃文件第 11 節），顯示時先修正；23 區翻成中文。正式做法是地名對照表。
+const AREA_FIX = { "東村": "東村山市", "武蔵村": "武蔵村山市", "羽村": "羽村市", "八丈島八丈町": "八丈町", "三宅島三宅村": "三宅村" };
+const WARD = { "千代田区": "千代田區", "中央区": "中央區", "港区": "港區", "新宿区": "新宿區", "文京区": "文京區", "台東区": "台東區", "墨田区": "墨田區", "江東区": "江東區",
+  "品川区": "品川區", "目黒区": "目黑區", "大田区": "大田區", "世田谷区": "世田谷區", "渋谷区": "澀谷區", "中野区": "中野區", "杉並区": "杉並區", "豊島区": "豐島區",
+  "北区": "北區", "荒川区": "荒川區", "板橋区": "板橋區", "練馬区": "練馬區", "足立区": "足立區", "葛飾区": "葛飾區", "江戸川区": "江戶川區" };
+const zhArea = (a) => { a = AREA_FIX[a] || a.replace(/^西多摩郡/, ""); return WARD[a] || a; };
+
+const daysUntil = (d) => d ? Math.round((new Date(d) - new Date(today)) / 864e5) : null;
+const currentDesigns = (o) => o.designs.filter((d) => !(d.endsOn && d.endsOn < today));
+const active = (o) => currentDesigns(o).length > 0;
+const md = (d) => { const [, m, dd] = d.split("-"); return `${+m}/${+dd}`; };
+function load() { try { return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch { return {}; } }
+
+// 已收集的印章：雙圈圓章，弧形局名＋日期（和地圖頁相同的畫法）
+let stampN = 0;
+function stampSvg(name, date) {
+  const u = "h" + (++stampN), n = [...name].length, fs = n <= 7 ? 11.5 : n <= 9 ? 10 : n <= 11 ? 9 : 8;
+  return `<svg viewBox="0 0 120 120" style="transform:rotate(-7deg)" role="img" aria-label="已押印：${esc(name)}，${esc(date)}">
+    <defs><path id="t${u}" d="M19 60A41 41 0 0 1 101 60"/><path id="b${u}" d="M8 60A52 52 0 0 0 112 60"/></defs>
+    <g filter="url(#rough)" fill="currentColor" stroke="currentColor" font-family="var(--serif)">
+      <circle cx="60" cy="60" r="57" fill="none" stroke-width="3.2"/><circle cx="60" cy="60" r="34" fill="none" stroke-width="1.2"/>
+      <text stroke="none" font-size="${fs}" font-weight="700" text-anchor="middle"><textPath href="#t${u}" startOffset="50%" textLength="${Math.min(n * fs * 1.08, 118)}" lengthAdjust="spacing">${esc(name)}</textPath></text>
+      <text stroke="none" font-size="10" font-weight="700" text-anchor="middle" letter-spacing="1" font-family="var(--font)"><textPath href="#b${u}" startOffset="50%">${esc(date)}</textPath></text>
+      <text stroke="none" x="60" y="62" font-size="25" font-weight="700" text-anchor="middle">〒</text>
+      <text stroke="none" x="60" y="80" font-size="10" font-weight="700" text-anchor="middle" letter-spacing="2">風景印</text>
+    </g></svg>`;
+}
+
+function soonInfo(o) {
+  let end = null, nw = null;
+  for (const d of currentDesigns(o)) {
+    const e = daysUntil(d.endsOn), s = daysUntil(d.startsOn);
+    if (e !== null && e >= 0 && e <= SOON_DAYS && (!end || e < end.days)) end = { days: e, date: d.endsOn };
+    if (s !== null && s >= -14 && s <= SOON_DAYS && (!nw || s < nw.days)) nw = { days: s, date: d.startsOn };
+  }
+  if (end) return { kind: "end", days: end.days, text: end.days === 0 ? "今天廢止" : `${md(end.date)} 廢止（剩 ${end.days} 天）` };
+  if (nw) return { kind: "new", days: nw.days, text: nw.days <= 0 ? `${md(nw.date)} 起使用新圖案` : `${md(nw.date)} 開始使用新圖案` };
+  return null;
+}
+
+function render(DATA) {
+  const collected = load();
+  const offices = DATA.offices.filter(active);
+  const designs = offices.flatMap((o) => currentDesigns(o).map((d) => ({ d, o })));
+  const got = designs.filter(({ d }) => collected[d.id]);
+  const officesDone = offices.filter((o) => currentDesigns(o).every((d) => collected[d.id])).length;
+  const pct = designs.length ? Math.round(got.length / designs.length * 100) : 0;
+  const upd = DATA.updated;
+
+  // Hero 與頁尾
+  $("#cOffices").textContent = fmtN(offices.length);
+  $("#cDesigns").textContent = fmtN(designs.length);
+  $("#cUpdated").textContent = $("#fUpdated").textContent = upd;
+  $("#jpSub").textContent = `1 個地區・${fmtN(offices.length)} 間郵局`;
+
+  // 進度環
+  $("#gotN").textContent = fmtN(got.length);
+  $("#allN").textContent = fmtN(designs.length);
+  $("#ringPct").textContent = pct + "%";
+  $("#ringLabel").setAttribute("aria-label", `完成度 ${pct}%`);
+  requestAnimationFrame(() => requestAnimationFrame(() => { $("#ringFg").style.strokeDashoffset = 326.7 * (1 - pct / 100); }));
+  $("#progSub").textContent = `已蓋 ${fmtN(officesDone)} 間郵局，共 ${fmtN(offices.length)} 間`;
+  $("#bars").innerHTML = `<div class="bar-row"><span>日本・東京都</span><div class="bar"><i data-w="${offices.length ? officesDone / offices.length * 100 : 0}"></i></div><span>${fmtN(officesDone)} / ${fmtN(offices.length)}</span></div>`;
+  requestAnimationFrame(() => requestAnimationFrame(() => document.querySelectorAll(".bar i").forEach((i) => { i.style.width = i.dataset.w + "%"; })));
+
+  // 最近蓋的印章
+  const recent = got.map(({ d, o }) => ({ o, date: collected[d.id] })).sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 4);
+  $("#stamps").innerHTML = recent.map(({ o, date }) => `<div class="slot"><div class="st">${stampSvg(o.name, String(date).replace(/-/g, "."))}</div><div class="nm" title="${esc(o.name)}">${esc(o.name)}</div><div class="dt">${esc(date)}</div></div>`).join("")
+    + Array.from({ length: 4 - recent.length }, () => `<div class="slot empty"><div class="st" aria-hidden="true">＋</div></div>`).join("");
+  $("#emptyNote").hidden = got.length > 0;
+
+  // 即將廢止・新圖案（最多 5 筆）
+  const soon = offices.map((o) => ({ o, s: soonInfo(o) })).filter((x) => x.s)
+    .sort((a, b) => (a.s.kind === b.s.kind ? a.s.days - b.s.days : a.s.kind === "end" ? -1 : 1)).slice(0, 5);
+  $("#soonList").innerHTML = soon.length ? soon.map(({ o, s }) =>
+    `<li><a href="${MAP_URL}"><span class="badge ${s.kind}">${s.kind === "end" ? "即將廢止" : "新圖案"}</span>
+      <span class="nm"><b>${esc(o.name)}</b><small>東京・${esc(zhArea(o.area))}</small></span><span class="when">${esc(s.text)}</span></a></li>`).join("")
+    : `<li class="none">目前沒有即將廢止或新增的圖案。</li>`;
+}
+
+fetch("data/tokyo.json").then((r) => r.json()).then(render).catch(() => {
+  $("#progSub").textContent = "資料載入失敗，請重新整理。";
+});
+
+// 捲動時淡入
+const io = "IntersectionObserver" in window ? new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .08 }) : null;
+document.querySelectorAll(".fade").forEach((el) => io ? io.observe(el) : el.classList.add("in"));
+</script>
+</body>
+</html>
